@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from app.services.legal_modules import infer_legal_module
@@ -229,34 +230,117 @@ def _elementos_faticos(case: dict[str, Any], technical: dict[str, Any]) -> list[
 
     return elements[:6]
 
-def _lacunas_probatorias(technical: dict[str, Any]) -> list[str]:
+# Regras de lacunas do baseline: (palavras-chave, recomendação), na ordem original.
+# A recomendação médica (primeira regra) é substituída, apenas no previdenciário,
+# pela regra de finalidade médica previdenciária abaixo.
+_GAP_RULES: list[tuple[tuple[str, ...], str]] = [
+    (("laudo", "médic", "medic"), "Necessidade de laudo/relatório médico atualizado para robustecer nexo causal e urgência."),
+    (("acúst", "acust"), "Necessidade de prova ou medição acústica do ruído alegado."),
+    (("particulado", "poeira", "ambiental"), "Necessidade de prova técnica ambiental sobre poeira/material particulado."),
+    (("foto", "vídeo", "video"), "Necessidade de prova visual datada (fotos/vídeos) para reforçar materialidade dos fatos."),
+    (("notificação", "notificacao"), "Necessidade de comprovar documentalmente a notificação extrajudicial e seu recebimento."),
+    (("data", "datas"), "Necessidade de cronologia objetiva dos fatos e da persistência da conduta."),
+    (("perícia", "pericia"), "Necessidade de perícia técnica para quantificação e correlação dos impactos alegados."),
+    (("prisão", "prisao", "flagrante"), "Necessidade de conferir auto de prisão, nota de culpa, comunicação da prisão e decisão de custódia."),
+    (("liberdade provisória", "liberdade provisoria", "cautelar"), "Necessidade de avaliar elementos concretos para liberdade provisória ou medidas cautelares diversas da prisão."),
+    (("denúncia", "denuncia", "acusação", "acusacao"), "Necessidade de confrontar a imputação com denúncia, documentos, provas disponíveis e linha defensiva."),
+    (("habeas corpus", "constrangimento ilegal"), "Necessidade de demonstrar objetivamente o constrangimento ilegal e a urgência da medida."),
+    (("testemunha", "testemunhas"), "Necessidade de qualificar testemunhas e organizar a pertinência da prova oral."),
+]
+_GENERIC_MEDICAL_LABEL = _GAP_RULES[0][1]
+_PREVIDENCIARIO_MEDICAL_LABEL = (
+    "Necessidade de laudo/relatório médico para comprovar, se invocado, o requisito de incapacidade ou deficiência."
+)
+
+# Previdenciário: documentação médica explícita, ou "laudo" acompanhado de contexto
+# de saúde (laudo contábil/acústico não conta).
+_HEALTH_TERMS = (
+    r"sa[uú]de|doen[çc]as?|pulmon\w*|respirat\w*|hospital\w*|prontu[aá]rio|"
+    r"diagn[oó]stic\w*|sequelas?|incapacidade|defici[êe]ncia"
+)
+_MEDICAL_RE = (
+    r"(?s)\bm[eé]dic[oa]s?\b"
+    r"|\A(?=.*\blaudos?\b)(?=.*\b(?:" + _HEALTH_TERMS + r")\b)"
+)
+# A recomendação médica especializada exige finalidade explícita de
+# incapacidade/deficiência na mesma pendência ("relatório médico" ou "doença"
+# isolados não demonstram esse requisito).
+_INCAPACITY_PURPOSE_RE = (
+    r"\bincapa\w*|\bdefici[êe]n\w*|\binvalidez\b|\bimpedimentos? de longo prazo\b"
+)
+
+# Negação explícita no contexto imediato (até 3 palavras antes do termo, na mesma
+# oração, ou qualificação negativa logo depois). Se entre a negação e o termo houver
+# referência à prova ("não há comprovação da incapacidade"), trata-se de AUSÊNCIA
+# DE PROVA, não de negação da condição: a finalidade probatória permanece.
+_NEGATION_BEFORE_RE = (
+    r"\b(?:n[ãa]o|nem|sem|inexist\w*|aus[êe]ncia\s+de|nenhum[a]?)\b"
+    r"((?:\s+[^\s,;.:!?]+){0,3}?)\s+$"
+)
+_NEGATION_AFTER_RE = (
+    r"\s+(?:(?:é|e|foi|est[áa]|restou|ficou)\s+)?"
+    r"(?:inexistentes?|afastad[ao]s?|descartad[ao]s?|negad[ao]s?)\b"
+)
+_PROOF_REFERENCE_RE = (
+    r"\b(?:comprov\w*|provas?|provad\w*|document\w*|demonstr\w*|laudos?|relat[óo]rios?"
+    r"|atestad\w*|per[ií]cias?|registr\w*|evid[êe]nci\w*)\b"
+)
+
+
+def _is_negated(text: str, start: int, end: int) -> bool:
+    before = re.search(_NEGATION_BEFORE_RE, text[:start])
+    if before and not re.search(_PROOF_REFERENCE_RE, before.group(1)):
+        return True
+    return re.match(_NEGATION_AFTER_RE, text[end:]) is not None
+
+
+def _has_affirmed_match(pattern: str, text: str) -> bool:
+    """Há ao menos uma ocorrência do padrão que não está explicitamente negada."""
+    return any(not _is_negated(text, m.start(), m.end()) for m in re.finditer(pattern, text))
+
+
+def _rule_labels(item: str, area: str) -> list[str]:
+    text = item.lower()
+    labels: list[str] = []
+    for keys, label in _GAP_RULES:
+        if label == _GENERIC_MEDICAL_LABEL and area == "previdenciario":
+            if re.search(_MEDICAL_RE, text) and _has_affirmed_match(_INCAPACITY_PURPOSE_RE, text):
+                labels.append(_PREVIDENCIARIO_MEDICAL_LABEL)
+            continue
+        if any(key in text for key in keys):
+            labels.append(label)
+    return labels
+
+
+def _gap_key(entry: str) -> str:
+    return " ".join(entry.lower().split()).rstrip(" .;:")
+
+
+def _lacunas_probatorias(technical: dict[str, Any], legal_area: str | None = None) -> list[str]:
     issues = [str(item).strip() for item in (technical.get("issues") or []) if str(item).strip()]
     next_steps = [str(item).strip() for item in (technical.get("next_steps") or []) if str(item).strip()]
-    combined = " ".join([*issues, *next_steps]).lower()
+    area = str(legal_area or "")
 
     gaps: list[str] = []
+    seen: set[str] = set()
 
-    gap_rules = [
-        (("laudo", "médic", "medic"), "Necessidade de laudo/relatório médico atualizado para robustecer nexo causal e urgência."),
-        (("acúst", "acust"), "Necessidade de prova ou medição acústica do ruído alegado."),
-        (("particulado", "poeira", "ambiental"), "Necessidade de prova técnica ambiental sobre poeira/material particulado."),
-        (("foto", "vídeo", "video"), "Necessidade de prova visual datada (fotos/vídeos) para reforçar materialidade dos fatos."),
-        (("notificação", "notificacao"), "Necessidade de comprovar documentalmente a notificação extrajudicial e seu recebimento."),
-        (("data", "datas"), "Necessidade de cronologia objetiva dos fatos e da persistência da conduta."),
-        (("perícia", "pericia"), "Necessidade de perícia técnica para quantificação e correlação dos impactos alegados."),
-        (("prisão", "prisao", "flagrante"), "Necessidade de conferir auto de prisão, nota de culpa, comunicação da prisão e decisão de custódia."),
-        (("liberdade provisória", "liberdade provisoria", "cautelar"), "Necessidade de avaliar elementos concretos para liberdade provisória ou medidas cautelares diversas da prisão."),
-        (("denúncia", "denuncia", "acusação", "acusacao"), "Necessidade de confrontar a imputação com denúncia, documentos, provas disponíveis e linha defensiva."),
-        (("habeas corpus", "constrangimento ilegal"), "Necessidade de demonstrar objetivamente o constrangimento ilegal e a urgência da medida."),
-        (("testemunha", "testemunhas"), "Necessidade de qualificar testemunhas e organizar a pertinência da prova oral."),
-    ]
+    def add(entry: str) -> None:
+        key = _gap_key(entry)
+        if key not in seen:
+            seen.add(key)
+            gaps.append(entry)
 
-    for keys, label in gap_rules:
-        if any(key in combined for key in keys) and label not in gaps:
-            gaps.append(label)
-
-    if not gaps and issues:
-        gaps = issues[:4]
+    # Cada pendência é avaliada individualmente, em ordem determinística
+    # (issues e depois next_steps). Se uma regra a contempla, entram as
+    # recomendações correspondentes; senão, a pendência de "issues" é
+    # preservada literalmente (next_steps já são exibidos à parte).
+    for item, preserve in [*((i, True) for i in issues), *((n, False) for n in next_steps)]:
+        labels = _rule_labels(item, area)
+        if labels:
+            for label in labels:
+                add(label)
+        elif preserve:
+            add(item)
 
     if not gaps:
         gaps.append("Não há lacunas probatórias relevantes explicitadas no estado atual da análise.")
@@ -303,7 +387,7 @@ def build_analysis_foundations(
     return {
         "normative_basis": _base_normativa_for_area(str(legal_area or "")),
         "factual_elements_considered": _elementos_faticos(case, technical),
-        "probative_gaps": _lacunas_probatorias(technical),
+        "probative_gaps": _lacunas_probatorias(technical, str(legal_area or "")),
         "analysis_context": {
             "legal_area": legal_area,
             "final_status": final_status,
