@@ -1,5 +1,45 @@
 # NEXT_STEP.md — Tarefa operacional corrente
 
+## CHECKPOINT VIGENTE — 2026-12-01
+
+Esta secao prevalece sobre os checkpoints anteriores,
+preservados abaixo como registro historico.
+
+- OPS-005: concluido e integrado.
+- F1/F2: concluidas e integradas pelo PR #321.
+- H5: concluida e integrada pelo PR #323.
+- Commit H5: 6bdc0c7f1ee46a3ba3e6cf340d4cad5ec648ab86.
+- Testes direcionados H5: 55 passed, 28 warnings.
+- CI final: 5/5 checks aprovados.
+- Revisao independente complementar aprovada com ressalvas.
+- Aprovacao humana registrada e validada.
+- Production: NAO VERIFICADA.
+- Nenhum deploy manual realizado.
+
+### Proxima tarefa operacional
+
+Concluir o fechamento documental H5 neste produto
+e no HANDOFF_MASTER.md do DICO AI OPS.
+
+H4 permanece candidata a proxima frente tecnica,
+dependente de planejamento e autorizacao humana especifica.
+
+Preservar F1, F2 e H5 integralmente.
+
+A incompatibilidade entre os sandboxes do DICO AI OPS
+e do Codex permanece como pendencia operacional.
+Nao repetir H5 nem remover protecoes para resolver
+essa incompatibilidade.
+
+As demais pendencias permanecem em PROJECT_STATE.md.
+
+Preservar AGENTS.md e DECISIONS.md.
+Nenhuma nova implementacao, commit, push, merge,
+deploy ou acesso a Production esta automaticamente autorizado.
+
+---
+
+
 ## CHECKPOINT VIGENTE — 2026-11-26
 
 Esta secao prevalece sobre as orientacoes operacionais anteriores,

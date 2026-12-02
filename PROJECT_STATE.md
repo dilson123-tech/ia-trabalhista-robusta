@@ -423,3 +423,71 @@ Frente F1/F2 concluida e integrada na main.
 Prioridade seguinte: concluir a capacidade operacional dos
 agentes no projeto DICO AI OPS, preservando a arquitetura C.
 Nenhuma nova implementacao neste produto sem autorizacao humana.
+
+## L. Checkpoint 2026-12-01 — Fechamento H5
+
+Este checkpoint prevalece sobre os registros anteriores quanto
+ao estado da frente H5, preservando seu valor historico.
+
+### Entrega comprovada
+
+- Missao operacional: ia-trab-h5, DICO AI OPS.
+- PR #323: MERGED.
+- Commit integrado: 6bdc0c7f1ee46a3ba3e6cf340d4cad5ec648ab86.
+- Merge: 2026-12-02T01:23:04Z.
+- H5: corrigido comportamento fail-open em _case_context_filter.
+- Coluna ausente ou identificador nulo: consulta sem resultados.
+- Consultas legitimas e contratos existentes preservados.
+- F1, F2 e H4 preservadas no diff.
+- Dois arquivos alterados: 91 insercoes e 3 exclusoes.
+
+### Evidencias de validacao
+
+- Testes direcionados: 55 passed, 28 warnings, 3.52s.
+- CI final do PR #323: 5/5 checks aprovados.
+- Backend full suite: 15m08s.
+- Contagem final da suite completa nao registrada.
+- Zero violacoes de escopo e vazamentos detectados.
+- Integridade da arvore e das dependencias preservada.
+- Revisao independente complementar Codex:
+  APROVADO COM RESSALVAS.
+- Ressalva: ausencia de teste explicito para coluna tenant_id
+  ausente, embora a mesma ramificacao esteja coberta.
+- Aprovacao humana registrada e validada pelo DICO AI OPS.
+
+### Desempenho operacional
+
+- Claude: implementacao em 25.693s.
+- Codex: revisao automatizada em 13.750s.
+- Tempo automatizado dos agentes: 39.443s.
+- Tempo total da execucao automatizada: 55s.
+- Revisao complementar manual Codex: 51s.
+- Horas humanas e investigacao ambiental nao contabilizadas.
+
+### Limites operacionais
+
+- Revisao automatizada bloqueada por ENOSPC na criacao
+  de namespace interno do Codex.
+- Impedimento reproduzido com --disable-userns do sandbox externo.
+- Revisao complementar realizada em modo somente leitura,
+  mantendo o sandbox proprio do Codex.
+- Nenhuma protecao do orquestrador foi removida.
+- Resultado comercial aprovado, mas fluxo nao integralmente
+  automatizado nesta missao.
+- Nenhum deploy manual realizado.
+- Estado atual do auto deploy nao reconfirmado.
+- Production permanece NAO VERIFICADA.
+
+### Pendencias e continuidade
+
+- F1/F2: concluidas e integradas.
+- H5: concluida e integrada.
+- H4: pendente, isolamento de respostas assincronas no frontend.
+- H1/H2: coerencia juridica e lacunas probatorias.
+- H3/H6: verificacoes adicionais pendentes.
+- F3: achado latente, sem caminho produtivo confirmado.
+- F4: correcao historica identificada no PR #131.
+
+Preservar AGENTS.md, DECISIONS.md e a arquitetura existente.
+Nenhuma nova implementacao ou operacao de Production esta
+automaticamente autorizada.
