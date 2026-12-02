@@ -4,6 +4,7 @@ import datetime as dt
 from fastapi.responses import Response
 from fastapi import APIRouter, Depends, HTTPException
 from app.services.viability_engine import calculate_viability
+from sqlalchemy import false
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -122,10 +123,11 @@ def _case_context_attr(obj, *names, default=None):
 
 
 def _case_context_filter(query, model, attr_name, value):
+    # Fail-closed: sem coluna de isolamento ou sem identificador, nada é retornado.
     column = getattr(model, attr_name, None)
-    if column is not None:
-        return query.filter(column == value)
-    return query
+    if column is None or value is None:
+        return query.filter(false())
+    return query.filter(column == value)
 
 
 def _case_context_order(query, model):
