@@ -491,3 +491,64 @@ ao estado da frente H5, preservando seu valor historico.
 Preservar AGENTS.md, DECISIONS.md e a arquitetura existente.
 Nenhuma nova implementacao ou operacao de Production esta
 automaticamente autorizada.
+
+## M. Checkpoint 2026-12-02 — Fechamento H1-REDUCED
+
+Este checkpoint prevalece sobre os registros anteriores quanto
+ao estado da frente H1, preservando seu valor historico.
+H1 NAO esta integralmente concluida: B2 e B3 foram integrados;
+B1 permanece pendencia formal.
+
+### Entrega comprovada
+
+- PR #325: MERGED.
+- Commit da implementacao: bdfa34e.
+- Commit integrado: 953e1844b83aa573ba475cf2023b6257f4f84abb.
+- Merge: 2026-12-02T23:54:17Z.
+- B2: preservacao individual das pendencias, ordem deterministica,
+  deduplicacao e limite de seis elementos.
+- B3: finalidade medica previdenciaria, com distincao entre negacao
+  da condicao e ausencia de comprovacao.
+- B1: pendencia formal, nao resolvida.
+- Tres arquivos modificados: 390 insercoes e 25 exclusoes.
+
+### Historico de recuperacao
+
+- Quatro recuperacoes realizadas: H1-R1 a H1-R4.
+- H1-R4 reprovada e preservada como evidencia.
+- Estrategia de extracao seletiva autorizada pelo proprietario.
+- Implementacao reprovada de B1 excluida da entrega comercial.
+
+### Evidencias de validacao
+
+- Revisao independente H1-REDUCED: APROVADO COM RESSALVAS.
+- Testes isolados: 78 passed, 18 warnings, 3.30s.
+- Regressoes direcionadas F1/F2/H5 aprovadas.
+- CI do PR #325: 5/5 checks aprovados.
+- Backend full suite: 1m37s.
+- Contagem total de testes da CI nao extraida.
+
+### Ressalva registrada
+
+- Pendencias criminais potencialmente irrelevantes podem permanecer
+  literalmente em probative_gaps, em decorrencia da preservacao
+  individual de entradas (B2), enquanto B1 nao for resolvida.
+
+### Desempenho operacional
+
+- Processamento acumulado dos agentes: 25min00,36s.
+- Horas humanas, planejamento e espera nao integralmente
+  contabilizados.
+- Execucao inicial automatizada seguida de recuperacoes manuais
+  autorizadas.
+
+### Limites operacionais
+
+- Nenhuma protecao do orquestrador foi removida.
+- Nenhum deploy manual realizado.
+- Estado atual do auto deploy nao reconfirmado.
+- Production permanece NAO VERIFICADA.
+
+Preservar AGENTS.md, DECISIONS.md e a arquitetura existente.
+Nenhuma nova implementacao ou operacao de Production esta
+automaticamente autorizada.
