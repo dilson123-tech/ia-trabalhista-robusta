@@ -1,5 +1,41 @@
 # NEXT_STEP.md — Tarefa operacional corrente
 
+## CHECKPOINT VIGENTE — 2026-12-02
+
+Esta secao prevalece sobre os checkpoints anteriores,
+preservados abaixo como registro historico.
+
+- OPS-005: concluido.
+- F1/F2: concluidas e integradas.
+- H5: concluida e integrada.
+- H1: parcialmente concluida, com B2/B3 integrados pelo PR #325.
+- H1-B1: pendente formalmente.
+- H2/H3/H4/H6: pendentes.
+- F3: achado latente, sem caminho produtivo confirmado.
+- F4: correcao historica identificada no PR #131.
+- A incompatibilidade entre os sandboxes permanece como
+  pendencia operacional.
+- Production: NAO VERIFICADA.
+
+### Proxima tarefa operacional
+
+Concluir o fechamento documental H1-REDUCED neste produto
+e no HANDOFF_MASTER.md do DICO AI OPS.
+
+Apos o fechamento, selecionar a proxima frente comercial
+mediante decisao humana especifica.
+
+Nao iniciar H1-R5 automaticamente.
+Nao repetir F1/F2, H5 ou H1-B2/B3 sem evidencia concreta
+de regressao.
+
+Preservar AGENTS.md e DECISIONS.md.
+Nenhuma nova implementacao, commit, push, merge,
+deploy ou acesso a Production esta automaticamente autorizado.
+
+---
+
+
 ## CHECKPOINT VIGENTE — 2026-12-01
 
 Esta secao prevalece sobre os checkpoints anteriores,
