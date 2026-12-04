@@ -1,5 +1,78 @@
 # NEXT_STEP.md — Tarefa operacional corrente
 
+## CHECKPOINT VIGENTE — 2026-12-04 (H4, atualizado a partir do checkpoint de 2026-12-03)
+
+Esta secao prevalece sobre os checkpoints anteriores,
+preservados abaixo como registro historico.
+
+- H1-REDUCED: fechamento documental concluido.
+- H4: frente comercial selecionada pelo proprietario.
+- Etapa 32.52: diagnostico independente concluido.
+- Etapa 32.53: politicas de contexto aprovadas e infraestrutura de testes definida.
+- Etapa 32.54: testes de aceitacao RED autorizados e executados.
+- A dependencia `jsdom` (26.1.0) esta autorizada exclusivamente para desenvolvimento e testes.
+
+### Diagnostico H4.1–H4.7 (`EvidenceModulePanel`)
+
+- H4.1: contaminacao entre casos por respostas assincronas obsoletas.
+- H4.2: geracoes de contexto indistintas na sequencia A -> B -> A.
+- H4.3: operacoes de token anterior nao invalidadas.
+- H4.4: sucesso, erro e finally obsoletos alterando indicadores atuais.
+- H4.5: efeitos locais de upload, exclusao e checklist apos troca de contexto.
+- H4.6: efeitos de navegador de downloads pendentes invalidados
+  (troca de caso, token ou desmontagem).
+- H4.7: formularios preservados na troca de caso ou token, permitindo envio
+  de dados preparados para outro contexto.
+
+### Evidencias
+
+- RED (Codex, etapa 32.54): 17 falhas comportamentais comprovadas;
+  direcionados 17 falharam / 4 passaram; suite frontend 17 falharam /
+  10 passaram; nenhuma falha de infraestrutura.
+- GREEN (Claude, etapa 32.55): 21/21 direcionados; 27/27 suite frontend;
+  build aprovado; lint do componente aprovado.
+- Implementacao Claude: `frontend/src/components/expansion/EvidenceModulePanel.tsx`,
+  +90/-9 linhas (controle de geracao por token + caso, reset de contexto
+  durante o render, protecao de sucesso/erro/finally e efeitos de navegador).
+- SHA-256 de `EvidenceModulePanel.test.tsx` preservado:
+  `87b646b17c804b1490e81a90c078582ce7174fdb5394d9749cca044a75d940c4`.
+- Revisao independente Codex (etapa 32.56): APROVADO COM RESSALVAS;
+  nenhum defeito funcional residual nem bloqueador de integracao confirmado.
+- Aceitacao humana das ressalvas nao bloqueantes registrada pelo proprietario.
+- Tempo acumulado de processamento dos agentes ate a etapa 32.56: 17min04s.
+- Tempo de parede e tempo humano: nao medidos nesta frente; registrados
+  separadamente do tempo de processamento dos agentes, sem dupla contagem,
+  quando informados.
+
+### Pendencias preventivas (nao bloqueantes)
+
+- Restauracao dos spies no teardown dos testes.
+- Cobertura adicional em React StrictMode.
+- Cobertura de transicoes concorrentes interrompidas.
+- Cobertura complementar de erro/finally nos handlers.
+
+### Registros separados
+
+- Indicadores escalares de operacoes simultaneas no mesmo contexto:
+  limitacao preexistente, fora do escopo H4.
+- Aviso de navegacao do jsdom: nao reproduzido na revisao independente.
+- Production: NAO VERIFICADA.
+- STOP-02 historico permanece aberto.
+- A incompatibilidade entre sandboxes permanece pendente.
+- Missao 007: nao autorizada.
+- H2-R2: permanece nao autorizada.
+
+### Proxima tarefa operacional
+
+Etapa 32.57 — preparacao da integracao controlada da H4 (commit e PR para
+`main`), conforme autorizacao humana especifica. O merge exige nova
+autorizacao humana especifica. Nenhum deploy ou acesso a Production esta
+autorizado. As pendencias preventivas acima nao sao corrigidas nesta etapa.
+
+Preservar AGENTS.md e DECISIONS.md.
+
+---
+
 ## CHECKPOINT VIGENTE — 2026-12-02
 
 Esta secao prevalece sobre os checkpoints anteriores,
