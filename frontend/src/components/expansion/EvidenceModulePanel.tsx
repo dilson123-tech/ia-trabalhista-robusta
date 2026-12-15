@@ -1,4 +1,4 @@
-import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { type ChangeEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   createCaseEvidenceChecklistItem,
   deleteCaseAttachment,
@@ -125,6 +125,54 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
+  // H4: identidade do contexto = token + caso. A geração é incrementada na
+  // troca de contexto e na desmontagem; operações assíncronas iniciadas numa
+  // geração anterior não aplicam efeitos locais nem efeitos de navegador.
+  // Isso não cancela mutações já enviadas ao servidor.
+  const contextGenerationRef = useRef(0)
+  const contextKey = `${selectedCaseId ?? ''}\u0000${token}`
+  const [renderedContextKey, setRenderedContextKey] = useState(contextKey)
+
+  if (renderedContextKey !== contextKey) {
+    // Reset durante o render: nenhum dado, indicador ou formulário do
+    // contexto anterior é exibido (nem transitoriamente) no novo contexto.
+    const willLoad = Boolean(token.trim() && selectedCaseId)
+    setRenderedContextKey(contextKey)
+    setAttachments([])
+    setChecklistItems([])
+    setLoading(willLoad)
+    setChecklistLoading(willLoad)
+    setUploading(false)
+    setChecklistSaving(false)
+    setDownloadingId(null)
+    setDeletingId(null)
+    setChecklistActionId(null)
+    setSelectedFile(null)
+    setCategory('pdf')
+    setDescription('')
+    setEventDate('')
+    setChecklistTitle('')
+    setChecklistCategory('documento')
+    setChecklistPriority('normal')
+    setChecklistRequestedFrom('')
+    setChecklistDueDate('')
+    setChecklistNotes('')
+    setError('')
+    setSuccess('')
+  }
+
+  useLayoutEffect(() => {
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    return () => {
+      contextGenerationRef.current += 1
+    }
+  }, [token, selectedCaseId])
+
+  function beginContextOperation() {
+    const generation = contextGenerationRef.current
+    return () => contextGenerationRef.current === generation
+  }
+
   const totalSize = useMemo(
     () => attachments.reduce((sum, attachment) => sum + (attachment.file_size_bytes || 0), 0),
     [attachments],
@@ -146,16 +194,19 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
       return
     }
 
+    const isCurrent = beginContextOperation()
     setLoading(true)
     setError('')
 
     try {
       const data = await listCaseAttachments(token, selectedCaseId)
+      if (!isCurrent()) return
       setAttachments(data)
     } catch (err) {
+      if (!isCurrent()) return
       setError(err instanceof Error ? err.message : 'Não foi possível carregar as provas/anexos.')
     } finally {
-      setLoading(false)
+      if (isCurrent()) setLoading(false)
     }
   }
 
@@ -165,16 +216,19 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
       return
     }
 
+    const isCurrent = beginContextOperation()
     setChecklistLoading(true)
     setError('')
 
     try {
       const data = await listCaseEvidenceChecklist(token, selectedCaseId)
+      if (!isCurrent()) return
       setChecklistItems(data)
     } catch (err) {
+      if (!isCurrent()) return
       setError(err instanceof Error ? err.message : 'Não foi possível carregar o checklist de provas.')
     } finally {
-      setChecklistLoading(false)
+      if (isCurrent()) setChecklistLoading(false)
     }
   }
 
@@ -194,6 +248,7 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
   async function handleUpload() {
     if (!token.trim() || !selectedCaseId || !selectedFile) return
 
+    const isCurrent = beginContextOperation()
     setUploading(true)
     setError('')
     setSuccess('')
@@ -205,6 +260,7 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
         description: description.trim() || undefined,
         event_date: eventDate || undefined,
       })
+      if (!isCurrent()) return
 
       setAttachments((prev) => [uploaded, ...prev])
       setSelectedFile(null)
@@ -213,21 +269,24 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
       setEventDate('')
       setSuccess('Prova/anexo enviado com sucesso.')
     } catch (err) {
+      if (!isCurrent()) return
       setError(err instanceof Error ? err.message : 'Não foi possível enviar a prova/anexo.')
     } finally {
-      setUploading(false)
+      if (isCurrent()) setUploading(false)
     }
   }
 
   async function handleDownload(attachment: CaseAttachmentItem) {
     if (!token.trim() || !selectedCaseId) return
 
+    const isCurrent = beginContextOperation()
     setDownloadingId(attachment.id)
     setError('')
     setSuccess('')
 
     try {
       const blob = await downloadCaseAttachment(token, selectedCaseId, attachment.id)
+      if (!isCurrent()) return
       const url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
@@ -238,9 +297,10 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
       window.URL.revokeObjectURL(url)
       setSuccess(`Download concluído: ${attachment.original_filename}`)
     } catch (err) {
+      if (!isCurrent()) return
       setError(err instanceof Error ? err.message : 'Não foi possível baixar o anexo.')
     } finally {
-      setDownloadingId(null)
+      if (isCurrent()) setDownloadingId(null)
     }
   }
 
@@ -250,24 +310,28 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
     const confirmed = window.confirm(`Excluir o anexo "${attachment.original_filename}"?`)
     if (!confirmed) return
 
+    const isCurrent = beginContextOperation()
     setDeletingId(attachment.id)
     setError('')
     setSuccess('')
 
     try {
       await deleteCaseAttachment(token, selectedCaseId, attachment.id)
+      if (!isCurrent()) return
       setAttachments((prev) => prev.filter((item) => item.id !== attachment.id))
       setSuccess('Prova/anexo excluído com sucesso.')
     } catch (err) {
+      if (!isCurrent()) return
       setError(err instanceof Error ? err.message : 'Não foi possível excluir o anexo.')
     } finally {
-      setDeletingId(null)
+      if (isCurrent()) setDeletingId(null)
     }
   }
 
   async function handleCreateChecklistItem() {
     if (!token.trim() || !selectedCaseId || !checklistTitle.trim()) return
 
+    const isCurrent = beginContextOperation()
     setChecklistSaving(true)
     setError('')
     setSuccess('')
@@ -285,6 +349,7 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
           source: 'case_evidence_checklist_v1_frontend',
         },
       })
+      if (!isCurrent()) return
 
       setChecklistItems((prev) => [created, ...prev])
       setChecklistTitle('')
@@ -295,9 +360,10 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
       setChecklistNotes('')
       setSuccess('Item do checklist criado com sucesso.')
     } catch (err) {
+      if (!isCurrent()) return
       setError(err instanceof Error ? err.message : 'Não foi possível criar o item do checklist.')
     } finally {
-      setChecklistSaving(false)
+      if (isCurrent()) setChecklistSaving(false)
     }
   }
 
@@ -307,6 +373,7 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
   ) {
     if (!token.trim() || !selectedCaseId) return
 
+    const isCurrent = beginContextOperation()
     setChecklistActionId(item.id)
     setError('')
     setSuccess('')
@@ -315,13 +382,15 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
       const updated = await updateCaseEvidenceChecklistItem(token, selectedCaseId, item.id, {
         status,
       })
+      if (!isCurrent()) return
 
       setChecklistItems((prev) => prev.map((current) => (current.id === item.id ? updated : current)))
       setSuccess('Status do checklist atualizado.')
     } catch (err) {
+      if (!isCurrent()) return
       setError(err instanceof Error ? err.message : 'Não foi possível atualizar o status do checklist.')
     } finally {
-      setChecklistActionId(null)
+      if (isCurrent()) setChecklistActionId(null)
     }
   }
 
@@ -331,18 +400,21 @@ export function EvidenceModulePanel({ token, selectedCaseId }: EvidenceModulePan
     const confirmed = window.confirm(`Excluir a pendência "${item.title}"?`)
     if (!confirmed) return
 
+    const isCurrent = beginContextOperation()
     setChecklistActionId(item.id)
     setError('')
     setSuccess('')
 
     try {
       await deleteCaseEvidenceChecklistItem(token, selectedCaseId, item.id)
+      if (!isCurrent()) return
       setChecklistItems((prev) => prev.filter((current) => current.id !== item.id))
       setSuccess('Item do checklist excluído com sucesso.')
     } catch (err) {
+      if (!isCurrent()) return
       setError(err instanceof Error ? err.message : 'Não foi possível excluir o item do checklist.')
     } finally {
-      setChecklistActionId(null)
+      if (isCurrent()) setChecklistActionId(null)
     }
   }
 
