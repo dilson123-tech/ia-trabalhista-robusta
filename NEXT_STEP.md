@@ -1,5 +1,108 @@
 # NEXT_STEP.md — Tarefa operacional corrente
 
+## CHECKPOINT VIGENTE — 2026-12-14 (Fechamento H4, atualizado a partir do checkpoint de 2026-12-04)
+
+Esta secao prevalece sobre os checkpoints anteriores,
+preservados abaixo como registro historico.
+
+- H4 tecnica: 100% concluida e integrada.
+- H4 encerrada: 100% no escopo tecnico e documental, CONDICIONADO a
+  integracao bem-sucedida deste registro na main (PR, CI pre-merge,
+  squash e CI pos-merge). Sem essa comprovacao, H4 geral permanece 90%.
+- Publicacao em Production NAO realizada.
+- Etapa 32.57: preparacao da integracao (branch dico/ia-trab-h4,
+  head d3f1950, PR #327).
+- Etapa 32.58: integracao interrompida antes da execucao pela
+  descoberta de auto deploy Railway; auditorias 32.58-A, 32.58-B e
+  32.58-C somente leitura.
+- Proprietario desativou manualmente os quatro gatilhos de auto deploy
+  em Production apontados pela auditoria.
+- Etapa 32.59: integracao controlada por squash autorizada e executada.
+- Etapa 32.60: fechamento documental (este checkpoint).
+- Etapa 32.61: revisao documental Codex — APROVADO COM RESSALVAS.
+- Etapa 32.62: saneamento documental (25/12/2026).
+- Etapa 32.63: integracao documental definitiva autorizada pelo
+  proprietario (25/12/2026), com a mesma ressalva residual do Canary.
+  Preflight somente leitura: apenas os dois gatilhos residuais em
+  canary-public, em servicos sem instancia; nenhum em Production.
+
+### Evidencias H4
+
+- H4.1–H4.7 (`EvidenceModulePanel`): concluidas.
+- RED (Codex): 17 falhas comportamentais.
+- GREEN (Claude): 21/21 testes direcionados e 27/27 testes frontend;
+  build e lint aprovados.
+- Revisao independente Codex: APROVADO COM RESSALVAS.
+- PR #327: MERGED por squash.
+- Commit integrado: c440e944e67b59f98bdc0c422e0e554eed1c516f.
+- Merge: 2026-12-15T00:53:53Z (2026-12-14 21:53 -03:00), fixado ao
+  head d3f1950d06d1b23faa8e9b35bb847c00627c48b9.
+- CI pre-merge: run 47260749007, 5/5 SUCCESS (d3f1950).
+- CI pos-merge: run 49433330102, 5/5 SUCCESS (c440e94).
+- Integridade da arvore integrada: `git diff d3f1950 c440e94` vazio.
+- SHA-256 do arquivo de testes preservado:
+  87b646b17c804b1490e81a90c078582ce7174fdb5394d9749cca044a75d940c4.
+- Nenhum deployment Railway inesperado observado apos o merge.
+
+### Ressalvas preventivas (nao bloqueantes)
+
+- Restauracao dos spies entre testes.
+- Cobertura sob React StrictMode.
+- Transicoes concorrentes interrompidas.
+- Cobertura complementar de caminhos de erro/finally.
+- Indicadores simultaneos no mesmo contexto.
+
+### Pendencias operacionais Railway (separadas da H4)
+
+- Production efetiva: servico ia-trabalhista-robusta-production-52cc.
+- Ultimo commit publicado observado: afad7aa.
+- Cinco servicos sem gatilho automatico em Production.
+- Dois gatilhos residuais em canary-public (servicos sem instancia
+  nesse ambiente, sem historico de deployment).
+- 394 alteracoes pendentes no Canary (contagem reportada pelo
+  proprietario a partir do painel); aplica-las ativaria os gatilhos
+  residuais e excluiria um PostgreSQL.
+- Exclusao pendente de PostgreSQL.
+- Tres alteracoes pendentes da Aurea SRE Bot (contagem reportada pelo
+  proprietario).
+- Quatro servicos secundarios com falhas de deploy.
+- Ausencia de backups nos volumes auditados.
+- Banco efetivamente utilizado por Production nao confirmado.
+- Frontend publicado nao verificado.
+- Production permanece NAO VALIDADA.
+
+### Governanca Railway para merges futuros
+
+- Qualquer novo merge na main da IA Trabalhista exige revalidacao
+  previa dos gatilhos Railway; a autorizacao dada para o PR #327 nao
+  e permanente.
+- Preservar as 394 alteracoes pendentes do Canary e as tres
+  alteracoes pendentes da Aurea SRE Bot.
+
+### Bloqueios preservados
+
+- STOP-02 aberto.
+- Missao 007 nao autorizada.
+- H2-R2 nao autorizada; worktree H2 preservado.
+- Worktree H4 preservado
+  (~/.local/share/dico-ai-ops/runs/ia-trab-h4/worktree).
+- H1-B1 pendente.
+- H3, H6 e F3 conforme registros vigentes.
+- Incompatibilidade do sandbox Codex pendente.
+- Arquitetura C preservada.
+- Nenhuma API paga ou fallback externo autorizado.
+
+### Proxima tarefa operacional
+
+Apos a integracao comprovada deste registro: decisao humana sobre a
+proxima frente comercial.
+Nenhuma nova frente, implementacao, commit, push, merge, deploy ou
+acesso a Production esta automaticamente autorizado.
+
+Preservar AGENTS.md e DECISIONS.md.
+
+---
+
 ## CHECKPOINT VIGENTE — 2026-12-04 (H4, atualizado a partir do checkpoint de 2026-12-03)
 
 Esta secao prevalece sobre os checkpoints anteriores,

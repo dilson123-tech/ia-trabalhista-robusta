@@ -552,3 +552,87 @@ B1 permanece pendencia formal.
 Preservar AGENTS.md, DECISIONS.md e a arquitetura existente.
 Nenhuma nova implementacao ou operacao de Production esta
 automaticamente autorizada.
+
+## N. Checkpoint 2026-12-14 — Fechamento H4
+
+Este checkpoint prevalece sobre os registros anteriores quanto
+ao estado da frente H4, preservando seu valor historico.
+H4 tecnica: 100% concluida e integrada.
+H4 encerrada: 100% no escopo tecnico e documental, CONDICIONADO a
+integracao bem-sucedida deste registro na main (PR, CI pre-merge,
+squash e CI pos-merge). Sem essa comprovacao, H4 geral permanece
+90%. Publicacao em Production NAO realizada.
+Integracao documental autorizada pelo proprietario na etapa 32.63
+(25/12/2026).
+Revisao documental Codex (etapa 32.61): APROVADO COM RESSALVAS.
+
+### Entrega comprovada
+
+- Escopo: isolamento de contexto assincrono e formularios do
+  `EvidenceModulePanel` (H4.1–H4.7), todos concluidos.
+- PR #327: MERGED por squash.
+- Commit integrado: c440e944e67b59f98bdc0c422e0e554eed1c516f.
+- Merge: 2026-12-15T00:53:53Z, fixado ao head
+  d3f1950d06d1b23faa8e9b35bb847c00627c48b9.
+- Integridade: `git diff d3f1950 c440e94` vazio.
+- SHA-256 do arquivo de testes preservado:
+  87b646b17c804b1490e81a90c078582ce7174fdb5394d9749cca044a75d940c4.
+
+### Evidencias de validacao
+
+- RED (Codex): 17 falhas comportamentais.
+- GREEN (Claude): 21/21 direcionados e 27/27 frontend; build e
+  lint aprovados.
+- Revisao independente Codex: APROVADO COM RESSALVAS.
+- CI pre-merge: run 47260749007, 5/5 SUCCESS.
+- CI pos-merge: run 49433330102, 5/5 SUCCESS.
+- Nenhum deployment Railway inesperado observado apos o merge.
+
+### Ressalvas preventivas registradas (nao bloqueantes)
+
+- Restauracao dos spies.
+- Cobertura StrictMode.
+- Transicoes concorrentes interrompidas.
+- Cobertura complementar de erro/finally.
+- Indicadores simultaneos no mesmo contexto.
+
+### Pendencias operacionais Railway (separadas da H4)
+
+- Production efetiva no servico -52cc; ultimo commit publicado
+  observado: afad7aa.
+- Cinco servicos sem gatilho automatico em Production.
+- Dois gatilhos residuais em canary-public.
+- 394 alteracoes pendentes no Canary, incluindo exclusao pendente
+  de PostgreSQL (contagem reportada pelo proprietario).
+- Tres alteracoes pendentes da Aurea SRE Bot (contagem reportada
+  pelo proprietario).
+- Quatro servicos secundarios com falhas.
+- Ausencia de backups nos volumes auditados.
+- Banco efetivamente utilizado nao confirmado.
+- Frontend publicado nao verificado.
+
+### Governanca Railway para merges futuros
+
+- Qualquer novo merge na main da IA Trabalhista exige revalidacao
+  previa dos gatilhos Railway; a autorizacao dada para o PR #327 nao
+  e permanente.
+- Preservar as 394 alteracoes pendentes do Canary e as tres
+  alteracoes pendentes da Aurea SRE Bot.
+
+### Desempenho operacional
+
+- Processamento acumulado dos agentes ate a etapa 32.56: 17min04s.
+- Etapas 32.58 a 32.60: tempos efetivos registrados no
+  HANDOFF_MASTER do dico-ai-ops (secao 23.41), com espera separada.
+- Horas humanas nao medidas.
+
+### Limites operacionais
+
+- Nenhum deploy manual realizado.
+- Nenhuma alteracao em Railway, bancos, volumes ou variaveis pelos
+  agentes; gatilhos desativados manualmente pelo proprietario.
+- Production permanece NAO VALIDADA.
+
+Preservar AGENTS.md, DECISIONS.md e a arquitetura existente.
+Nenhuma nova implementacao ou operacao de Production esta
+automaticamente autorizada.
