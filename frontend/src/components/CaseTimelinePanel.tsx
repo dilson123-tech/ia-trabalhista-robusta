@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   createCaseTimelineItem,
   deleteCaseTimelineItem,
@@ -56,6 +56,41 @@ function getDisplayValue(value?: string | null) {
   return value && value.trim() ? value : 'Não informado'
 }
 
+type TimelineWrite =
+  | { kind: 'create' | 'update'; item: CaseTimelineItem }
+  | { kind: 'delete'; id: number }
+
+// Guarda apenas a gravação mais recente de cada item; a exclusão é definitiva.
+function rememberWrite(writes: Map<number, TimelineWrite>, write: TimelineWrite) {
+  const id = write.kind === 'delete' ? write.id : write.item.id
+  const previous = writes.get(id)
+  if (previous?.kind === 'delete') return
+
+  if (previous?.kind === 'create' && write.kind === 'update') {
+    writes.set(id, { kind: 'create', item: write.item })
+  } else {
+    writes.set(id, write)
+  }
+}
+
+// Com `preferList`, a lista contém uma leitura do servidor concorrente à gravação:
+// a resposta da gravação só prevalece se o `updated_at` dela for estritamente posterior.
+// Isso não é controle de versão: empates mantêm o que o servidor listou.
+function reconcileWrite(
+  list: CaseTimelineItem[],
+  write: TimelineWrite,
+  preferList: boolean,
+): CaseTimelineItem[] {
+  if (write.kind === 'delete') return list.filter((current) => current.id !== write.id)
+
+  const { item } = write
+  const listed = list.find((current) => current.id === item.id)
+  if (!listed) return write.kind === 'create' ? [...list, item] : list
+  if (preferList && !(Date.parse(item.updated_at) > Date.parse(listed.updated_at))) return list
+
+  return list.map((current) => (current.id === item.id ? item : current))
+}
+
 export function CaseTimelinePanel({ token, caseId }: CaseTimelinePanelProps) {
   const [items, setItems] = useState<CaseTimelineItem[]>([])
   const [form, setForm] = useState<TimelineFormState>(emptyTimelineForm)
@@ -65,6 +100,34 @@ export function CaseTimelinePanel({ token, caseId }: CaseTimelinePanelProps) {
   const [actionItemId, setActionItemId] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  // Geração da leitura vigente: respostas de gerações anteriores são descartadas.
+  const readGenerationRef = useRef(0)
+  // Gravações concluídas depois do início da leitura vigente, reconciliadas com a resposta dela.
+  const writesSinceReadRef = useRef(new Map<number, TimelineWrite>())
+  // Quantidade de leituras aplicadas: indica se uma delas chegou durante uma gravação.
+  const appliedReadsRef = useRef(0)
+  // Geração do contexto (token/caseId): muda a cada troca e na desmontagem.
+  const contextGenerationRef = useRef(0)
+  const [renderedContext, setRenderedContext] = useState({ token, caseId })
+
+  // Ao trocar de contexto, nada do anterior permanece na tela.
+  if (renderedContext.token !== token || renderedContext.caseId !== caseId) {
+    setRenderedContext({ token, caseId })
+    setItems([])
+    setForm(emptyTimelineForm)
+    setEditingItemId(null)
+    setSaving(false)
+    setActionItemId(null)
+    setError('')
+    setSuccess('')
+  }
+
+  useLayoutEffect(
+    () => () => {
+      contextGenerationRef.current += 1
+    },
+    [token, caseId],
+  )
 
   const orderedItems = useMemo(
     () =>
@@ -78,8 +141,12 @@ export function CaseTimelinePanel({ token, caseId }: CaseTimelinePanelProps) {
   )
 
   async function loadTimeline() {
+    const generation = ++readGenerationRef.current
+    writesSinceReadRef.current = new Map()
+
     if (!token.trim() || !caseId) {
       setItems([])
+      setLoading(false)
       return
     }
 
@@ -88,18 +155,37 @@ export function CaseTimelinePanel({ token, caseId }: CaseTimelinePanelProps) {
 
     try {
       const data = await listCaseTimeline(token, caseId)
-      setItems(data)
+      if (generation !== readGenerationRef.current) return
+      const writes = [...writesSinceReadRef.current.values()]
+      appliedReadsRef.current += 1
+      setItems(writes.reduce((list, write) => reconcileWrite(list, write, true), data))
     } catch (err) {
+      if (generation !== readGenerationRef.current) return
       const message = err instanceof Error ? err.message : 'Erro ao carregar linha do tempo.'
       setError(message)
     } finally {
-      setLoading(false)
+      if (generation === readGenerationRef.current) setLoading(false)
     }
   }
 
   useEffect(() => {
     void loadTimeline()
   }, [token, caseId])
+
+  // Deve ser chamada antes de cada gravação.
+  function trackOperation() {
+    const context = contextGenerationRef.current
+    const appliedReads = appliedReadsRef.current
+
+    return {
+      isStale: () => context !== contextGenerationRef.current,
+      apply(write: TimelineWrite) {
+        const preferList = appliedReads !== appliedReadsRef.current
+        rememberWrite(writesSinceReadRef.current, write)
+        setItems((list) => reconcileWrite(list, write, preferList))
+      },
+    }
+  }
 
   function resetForm() {
     setForm(emptyTimelineForm)
@@ -132,26 +218,30 @@ export function CaseTimelinePanel({ token, caseId }: CaseTimelinePanelProps) {
     setSaving(true)
     setError('')
     setSuccess('')
+    const operation = trackOperation()
 
     try {
       const payload = buildTimelinePayload(form)
 
       if (editingItemId) {
         const updated = await updateCaseTimelineItem(token, caseId, editingItemId, payload)
-        setItems((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
+        if (operation.isStale()) return
+        operation.apply({ kind: 'update', item: updated })
         setSuccess('Item da linha do tempo atualizado.')
       } else {
         const created = await createCaseTimelineItem(token, caseId, payload)
-        setItems((prev) => [...prev, created])
+        if (operation.isStale()) return
+        operation.apply({ kind: 'create', item: created })
         setSuccess('Item adicionado à linha do tempo.')
       }
 
       resetForm()
     } catch (err) {
+      if (operation.isStale()) return
       const message = err instanceof Error ? err.message : 'Erro ao salvar item da linha do tempo.'
       setError(message)
     } finally {
-      setSaving(false)
+      if (!operation.isStale()) setSaving(false)
     }
   }
 
@@ -164,17 +254,20 @@ export function CaseTimelinePanel({ token, caseId }: CaseTimelinePanelProps) {
     setActionItemId(item.id)
     setError('')
     setSuccess('')
+    const operation = trackOperation()
 
     try {
       await deleteCaseTimelineItem(token, caseId, item.id)
-      setItems((prev) => prev.filter((current) => current.id !== item.id))
+      if (operation.isStale()) return
+      operation.apply({ kind: 'delete', id: item.id })
       if (editingItemId === item.id) resetForm()
       setSuccess('Item removido da linha do tempo.')
     } catch (err) {
+      if (operation.isStale()) return
       const message = err instanceof Error ? err.message : 'Erro ao excluir item da linha do tempo.'
       setError(message)
     } finally {
-      setActionItemId(null)
+      if (!operation.isStale()) setActionItemId(null)
     }
   }
 

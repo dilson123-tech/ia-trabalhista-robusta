@@ -1,5 +1,75 @@
 # NEXT_STEP.md — Tarefa operacional corrente
 
+## CHECKPOINT VIGENTE — 2026-12-25 (H6-T01-R1, Etapa 32.73)
+
+Esta secao prevalece sobre os checkpoints anteriores, preservados abaixo como
+historico.
+
+- Etapa 32.71: GREEN R1 aprovado.
+- Etapa 32.72: revisao independente **APROVADA COM RESSALVAS**.
+- R1-01: aprovado, com ressalva sobre `updated_at`.
+- R1-02: aprovado.
+- Testes direcionados: 13/13. Suite frontend: 40/40. Build aprovado.
+- Sonda temporaria A -> B -> A: aprovada.
+- Lint preexistente: 1 erro e 5 avisos, sem regressao.
+- Ressalvas aceitas pela coordenacao.
+- H6-T01 tecnicamente aprovada; **integracao pendente**.
+- **Etapa 32.73 expressamente autorizada** (checkpoint, commit, push da branch
+  `dico/ia-trab-h6-t01` e abertura de PR).
+- Merge e deploy **nao autorizados**.
+- H6 historica permanece sem escopo original recuperado.
+- Vulnerabilidades das dependencias: pendentes de avaliacao comercial.
+- Validacao de Production: pendente.
+- Antes de qualquer futura integracao na main, e obrigatoria a conferencia dos
+  gatilhos Railway.
+- STOP-02 historico permanece aberto; demais restricoes e bloqueios historicos
+  preservados.
+
+## CHECKPOINT VIGENTE — 2026-12-25 (H6-T01-R1, Etapa 32.71)
+
+Esta secao prevalece sobre os checkpoints anteriores, preservados abaixo como
+historico.
+
+- **GREEN R1 expressamente autorizado pelo proprietario** (R1-01 e R1-02).
+- Unico arquivo produtivo autorizado:
+  `frontend/src/components/CaseTimelinePanel.tsx`. Os testes originais e
+  complementares permanecem inalterados.
+- Commit, push, merge e deploy continuam **nao autorizados**.
+- STOP-02 historico permanece aberto; demais restricoes e bloqueios historicos
+  preservados. STOP operacional `runs/STOP` deve permanecer ausente.
+- Apos o GREEN R1: aguardar revisao independente do Codex.
+
+## CHECKPOINT VIGENTE — 2026-12-25 (H6-T01-R1, Etapa 32.70)
+
+Esta secao prevalece sobre os checkpoints anteriores, preservados abaixo como
+historico. A atualizacao deste checkpoint foi expressamente autorizada pelo
+proprietario para regularizar o foco operacional H6-T01-R1.
+
+- H4: encerrada em 100% no escopo tecnico e documental.
+- H6 historica: permanece sem escopo original recuperado.
+- H6-T01: autorizada pelo proprietario para tratar consistencia assincrona do
+  `CaseTimelinePanel`.
+- Etapa 32.66: diagnostico estatico concluido.
+- Etapa 32.67: RED comprovado, com cinco falhas comportamentais e um controle
+  positivo aprovado.
+- Etapa 32.68: GREEN funcional, com 6/6 testes direcionados, 33/33 na suite e
+  build aprovado.
+- Lint preexistente: ressalva aceita pelo proprietario e confirmada em revisao
+  independente.
+- Etapa 32.69: **NAO APROVADA para integracao**.
+- R1-01: risco de replay obsoleto em gravacoes concorrentes.
+- R1-02: ampliacao do risco de contaminacao apos troca de contexto.
+- Etapa 32.70: testes RED complementares expressamente autorizados pelo
+  proprietario.
+- Proxima acao autorizada: criar e executar exclusivamente
+  `frontend/src/components/CaseTimelinePanel.r1.test.tsx`, conforme o prompt
+  vigente da Etapa 32.70.
+- GREEN R1, commit, push, merge e deploy continuam **nao autorizados**.
+- STOP-02 historico permanece aberto; todas as restricoes historicas continuam
+  preservadas.
+- STOP operacional `runs/STOP` deve permanecer ausente para execucao.
+- Demais bloqueios historicos permanecem preservados.
+
 ## CHECKPOINT VIGENTE — 2026-12-14 (Fechamento H4, atualizado a partir do checkpoint de 2026-12-04)
 
 Esta secao prevalece sobre os checkpoints anteriores,
