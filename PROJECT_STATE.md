@@ -636,3 +636,113 @@ Revisao documental Codex (etapa 32.61): APROVADO COM RESSALVAS.
 Preservar AGENTS.md, DECISIONS.md e a arquitetura existente.
 Nenhuma nova implementacao ou operacao de Production esta
 automaticamente autorizada.
+
+## O. Checkpoint 2026-12-25 — H6-T01
+
+Este checkpoint prevalece sobre os registros anteriores quanto ao estado da
+frente H6-T01, preservando seu valor historico. Consolidacao documental da
+etapa 32.76, autorizada expressamente pelo proprietario.
+
+- H6-T01 integrada tecnicamente e tecnicamente concluida em 100% (PR #329).
+- Encerramento geral CONDICIONADO a integracao dos documentos oficiais
+  (NEXT_STEP.md, PROJECT_STATE.md e HANDOFF_MASTER.md do dico-ai-ops); sem essa
+  comprovacao, H6-T01 nao esta encerrada.
+
+### Cronologia
+
+- 32.66: diagnostico estatico concluido. H6 historica sem escopo original
+  recuperado. H6-T01 autorizada como frente especifica de consistencia
+  assincrona da linha do tempo.
+- 32.67: RED original — cinco falhas comportamentais e um controle positivo.
+- 32.68: GREEN original — 6/6 testes direcionados, 33/33 na suite e build
+  aprovado; ressalva de lint preexistente.
+- 32.69: revisao independente NAO APROVADA — R1-01 (replay obsoleto) e R1-02
+  (contaminacao de contexto).
+- 32.70: regularizacao documental e RED complementar — tres falhas
+  comportamentais, quatro controles positivos, seis testes originais
+  aprovados; suite com 37 aprovados e tres falhas esperadas.
+- 32.71: GREEN R1 — 13/13 direcionados, 40/40 na suite, build aprovado e
+  nenhuma nova violacao de lint.
+- 32.72: revisao independente APROVADA COM RESSALVAS — R1-01 aprovado com
+  ressalva contratual sobre `updated_at`; R1-02 aprovado; sonda temporaria
+  A -> B -> A aprovada.
+- 32.73: PR #329 publicada, head f9cdf5a39a632761b589dba574ff2de01af13511,
+  CI 51876446652 aprovada, 5/5.
+- 32.74: conferencia Railway direcionada — cinco servicos de Production sem
+  gatilhos ativos; dois gatilhos Canary residuais sem instancias. Risco
+  residual aceito expressamente pelo proprietario para a PR #329.
+- 32.75: squash merge concluido em 25/12/2026 as 22h34min09s UTC-3
+  (26/12/2026 as 01h34min09s UTC).
+- 32.76: consolidacao documental em preparacao.
+
+### Entrega comprovada
+
+- Commit integrado: 7ae2d2271aedb6b753dea2fe5dd5e2f8f3170ffe.
+- Parent: 10e5564425c789645b0df796102d3274e1e9fcc7.
+- Arvore integrada: 3ece3f95a79df6f6ec8d1dccddfc8dd9dc9616ba, identica a
+  arvore aprovada.
+- CI pos-merge: run 51878199155 — SUCCESS, 5/5.
+- Nenhum deployment novo observado nas consultas direcionadas antes do merge,
+  imediatamente apos e apos a CI, ate 26/12/2026 as 01h36min08s UTC.
+
+### Integridade tecnica
+
+SHA-256 (preservacao conferida em 32.76 na main sincronizada; testes
+tecnicos nao repetidos, por ja comprovados pela CI):
+
+- CaseTimelinePanel.tsx:
+  ba38559966b265ffb784a821dbb76ca76e44546ba0db0a143949df0d17afe975
+- CaseTimelinePanel.test.tsx:
+  ae4396fddde4fa1d75ad37f049dd7fc85d9e8bddb5ab5c3803b56a7bda3025aa
+- CaseTimelinePanel.r1.test.tsx:
+  8378354c03e8772c3a601e4d55311aca7d0fb2bfdc7bc977d73cdf7c6de0ef73
+
+### Ressalvas
+
+- H6 historica permanece sem escopo original recuperado.
+- `updated_at` nao constitui contador de versao nem garante ordenacao absoluta
+  de gravacoes.
+- Lint preexistente: um erro e cinco avisos.
+- Vulnerabilidades das dependencias: pendentes de avaliacao comercial.
+- Production nao publicada por esta missao e NAO VALIDADA.
+- Backups de Production pendentes de verificacao.
+- Dois gatilhos Canary residuais sem instancias nas ultimas consultas.
+- Aceite de risco Railway restrito a PR #329.
+- Conferencia obrigatoria dos gatilhos Railway antes de futuros merges.
+- Alteracoes staged nao consultadas nem deliberadamente modificadas.
+- Consultas Railway com limitacoes de visibilidade (limitadas aos projetos dos
+  cinco servicos; automacoes externas nao verificadas).
+
+### Bloqueios preservados
+
+- STOP-02 historico permanece aberto.
+- Missao 007 nao autorizada.
+- D-C5 nao validado. D-C7 pendente.
+- H2-R1 reprovada e preservada, sem integracao. H2-R2 nao autorizada.
+- Demais bloqueios historicos e arquitetura operacional preservados.
+- Nao reabrir H4 ou H6-T01 sem evidencia concreta.
+
+### Desempenho operacional
+
+Somente medicoes disponiveis nos registros de sessao do Claude; horarios em
+UTC; valores nao somados.
+
+| Etapa | Tempo bruto | Espera de CI | Execucao efetiva |
+|---|---|---|---|
+| 32.66, 32.67, 32.69, 32.70, 32.72 | nao mensurado | nao mensurado | nao mensurado |
+| 32.68 | 2min08s | nao aplicavel | nao mensurada |
+| 32.71 | ~4min (sem redacao do relatorio) | nao mensurada | nao mensurada |
+| 32.73 | ~4min | 1min59s | nao mensurada |
+| 32.74 | ~1min30s | sem espera | nao mensurada |
+| 32.75 | ~2min50s | ~1min30s | nao mensurada |
+| 32.76 | nao mensurado | nao aplicavel | nao mensurada |
+
+Horas humanas nao medidas. Estimativas globais e orcamento nao alterados.
+
+### Continuidade
+
+- Nenhuma nova frente tecnica autorizada.
+- Proxima acao: conferencia e integracao dos tres documentos de continuidade,
+  mediante autorizacao humana.
+- Apos o encerramento documental definitivo, aguardar decisao humana sobre a
+  proxima frente comercial. Nao selecionar autonomamente outra missao.
