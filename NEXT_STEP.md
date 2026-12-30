@@ -1,5 +1,34 @@
 # NEXT_STEP.md — Tarefa operacional corrente
 
+## CHECKPOINT VIGENTE — 2026-12-29 (Árvore Mestra V1.0)
+
+Esta secao prevalece sobre os checkpoints anteriores, preservados abaixo como
+historico. Referencia oficial: `ROADMAP.md`, Secao O (`PROD-001`, `PROD-002`).
+
+### Proxima tarefa operacional
+
+**Tarefa 1.3 — Cotas e limites dos planos (`ARCH-002`)**, Bloco 01. Orcamento:
+2,25 h (Claude 1 h; Codex 0,5 h; integracao 0,25 h; DICO 0,5 h). Depende da
+1.2, concluida. Nao iniciada; exige autorizacao para execucao.
+
+- `limits_for(plan_type)` e a fonte oficial dos limites (`ARCH-002`).
+- Ha divergencia entre `COMMERCIAL_PLANS_MVP` e `TABELA_COMERCIAL_INICIAL`.
+- Baixa quando houver uma unica tabela vigente, com revisao sem bloqueio,
+  aceite de DICO e integracao a `main`.
+
+### Saldo
+
+Baixadas 4,00 h (1.1, 1.2, 1.5; `ROADMAP.md`, Secao O.7); saldo 169,25 h;
+Bloco 01 com 5,75 h; reserva 52,00 h intacta; tarefas 3/42; blocos 0/8.
+
+### Restricoes vigentes
+
+- Antes de qualquer integracao a `main`, cumprir as verificacoes Railway
+  abaixo ("Governanca Railway para merges futuros").
+- Nao aplicar nem descartar mudancas staged; nao alterar gatilhos ou servicos.
+- Sem deploy, credenciais, dados reais ou cobrancas sem autorizacao especifica.
+- DICO AI OPS permanece congelado. Production nao validada.
+
 ## CHECKPOINT VIGENTE — 2026-12-25 (H6-T01, Etapa 32.76)
 
 Esta secao prevalece sobre os checkpoints anteriores, preservados abaixo como

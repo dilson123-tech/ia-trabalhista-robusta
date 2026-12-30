@@ -303,6 +303,31 @@ sessão de implantação de governança, ou a um princípio já presente em
   autorização genérica sobre o repositório. Decisão humana (DICO/ChatGPT),
   2026-09-30.
 
+### Decisões de produto/comercialização aprovadas (série `PROD-*`)
+
+- **PROD-001** — A **Árvore Mestra V1.0** (`ROADMAP.md`, Seção O) é a
+  referência oficial da etapa de comercialização: 8 blocos, 42 tarefas,
+  orçamento base imutável de 173,25 h e reserva técnica separada de 52,00 h
+  (teto 225,25 h), utilizável só com autorização expressa de DICO. As regras
+  de baixa e os critérios obrigatórios de comercialização são os da mesma
+  seção. Não autoriza execução, commit, merge, push, deploy ou acesso a
+  Production. Decisão humana (DICO, coordenação ChatGPT), 2026-12-29.
+- **PROD-002** — Decisões comerciais: (1) manter a proposta comercial com
+  LLM ativo e validado; (2) cadastro inicial de clientes assistido;
+  (3) preservar Recursos e Sucessão para expansão posterior; (4) cálculos
+  trabalhistas fora desta etapa comercial; (5) recuperar o diagnóstico
+  anterior do H1-B1 durante a própria tarefa, sem nova missão de
+  planejamento; (6) preservar todas as funcionalidades já implementadas.
+  Não resolve `P-001`, `P-004`, `P-005` ou `P-010`. Decisão humana (DICO,
+  coordenação ChatGPT), 2026-12-29.
+- **PROD-003** — O nome comercial definitivo do produto é **IA Trabalhista
+  Robusta**. Resolve `P-001` (que `PROD-002`, anterior, não resolvia). Na
+  mesma decisão, DICO autorizou a integração documental e a baixa das tarefas
+  1.1, 1.2 e 1.5 da Árvore Mestra. A baixa da 1.5 refere-se **exclusivamente
+  à decisão comercial** (`PROD-002`, item 1): a implementação e a validação do
+  LLM permanecem pendentes na tarefa 5.4, e **nenhuma API paga está
+  autorizada**. Decisão humana (DICO), 2026-12-29.
+
 ## E. Decisões jurídicas/processuais aprovadas
 
 - **LEG-001** — Revisão e decisão profissional do advogado responsável são
@@ -324,7 +349,8 @@ aberto até decisão humana explícita.
 - **P-001 — Nomenclatura oficial do produto.** "IA Trabalhista Robusta"
   versus "Plataforma Jurídica Pro". Contexto: ambos os nomes aparecem em
   documentos do projeto (`README.md`/`docs/PRODUTO_OFICIAL.md` vs.
-  `docs/legal-coverage-matrix-v1.md`). **Status: pendente.**
+  `docs/legal-coverage-matrix-v1.md`). **Status: resolvido em `PROD-003`
+  ("IA Trabalhista Robusta").**
 - **P-002 — Prioridade do próximo ciclo de desenvolvimento** após esta
   governança. Contexto: `docs/OPERATIONAL_PIPELINE_CHECKPOINT_V1.md` lista 4
   opções (Checklist+WhatsApp, refino visual, documentação comercial,
@@ -409,7 +435,7 @@ aberto até decisão humana explícita.
 ## I. Limites deste documento
 
 - Não decide, por iniciativa própria, nenhuma das pendências `P-001` a
-  `P-010`; os itens marcados como resolvidos (`P-002`, `P-007`) e as
+  `P-010`; os itens marcados como resolvidos (`P-001`, `P-002`, `P-007`) e as
   decisões `A`/`B` de `OPS-004` (`ARCH-001`/`ARCH-002`) e o modelo de
   execução `OPS-005` apenas registram decisões humanas explícitas.
 - Não autoriza, por si só, implementação, commit, push, deploy, acesso a

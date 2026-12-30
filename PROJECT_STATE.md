@@ -746,3 +746,20 @@ Horas humanas nao medidas. Estimativas globais e orcamento nao alterados.
   mediante autorizacao humana.
 - Apos o encerramento documental definitivo, aguardar decisao humana sobre a
   proxima frente comercial. Nao selecionar autonomamente outra missao.
+
+## P. Checkpoint 2026-12-29 — Consolidação da Árvore Mestra V1.0
+
+- Baseline: `main` = `origin/main` = `f8bcc3b`, conferida no remoto.
+- Referência oficial: `ROADMAP.md`, Seção O. Decisões: `PROD-001` a `PROD-003`.
+- Baixas 1.1, 1.2 e 1.5: 4,00 h. Saldo 169,25 h de 173,25 h (2,31%); tarefas
+  3/42; blocos 0/8; reserva 52,00 h intacta.
+- Saldo por bloco (h): B1 5,75; B2 27,25; B3 16,25; B4 16,75; B5 37,75;
+  B6 17,25; B7 18,25; B8 30.
+- Tempo real aproximado: consolidação 3 min; baixa e integração registradas no
+  relatório final à coordenação. Horas humanas não medidas.
+- Preflight Railway somente leitura: nenhum gatilho deste repositório em
+  Production; dois gatilhos residuais em `canary-public`, em serviços sem
+  instância. Mudanças staged não consultadas, aplicadas ou descartadas.
+- Alteração exclusivamente documental. Nenhum teste local; nenhuma
+  funcionalidade implementada; Production não validada.
+- Próxima tarefa: 1.3 (2,25 h), não iniciada, conforme `NEXT_STEP.md`.

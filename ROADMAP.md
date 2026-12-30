@@ -32,9 +32,8 @@ Regras de leitura obrigatórias, herdadas de `AGENTS.md`:
 Segundo `README.md` e `docs/PRODUTO_OFICIAL.md`: SaaS jurídico com núcleo
 trabalhista, arquitetura pensada para evolução modular multiárea (cível,
 criminal, família, previdenciário, consumidor). A nomenclatura oficial
-("IA Trabalhista Robusta" vs. "Plataforma Jurídica Pro") é decisão humana
-pendente, já registrada em `AGENTS.md`/`PROJECT_STATE.md` — este roadmap não a
-antecipa.
+é **IA Trabalhista Robusta** (`PROD-003` em `DECISIONS.md`, que resolve
+`P-001`).
 
 ## C. Fases/frentes já implementadas ou avançadas
 
@@ -235,7 +234,7 @@ a fonte normativa. Esta seção apenas resume o que cada pendência bloqueia ou
 condiciona neste roadmap; não resolve nenhuma delas.
 
 - **Nomenclatura oficial do produto — `P-001`** — condiciona comunicação
-  externa e comercial consistente (Seção B).
+  externa e comercial consistente (Seção B). Resolvida em `PROD-003`.
 - **Prioridade do próximo ciclo de desenvolvimento — `P-002`** — resolvida
   em `OPS-004` como prioridade: estabelecer baseline confiável de testes e
   isolamento multi-tenant antes de novas features. As decisões humanas A1
@@ -337,3 +336,167 @@ IA Trabalhista Robusta / [nomenclatura oficial pendente]
       NÃO VERIFICADA neste checkpoint; qualquer verificação ao vivo
       exige autorização humana específica
 ```
+
+## O. Árvore Mestra V1.0 — referência oficial (2026-12-29)
+
+Aprovada por DICO (`PROD-001` em `DECISIONS.md`). Substitui, para a etapa de comercialização, as estimativas qualitativas da Seção N, preservada como histórico. Não é autorização de execução: cada ato continua sujeito a `AGENTS.md` e `DECISIONS.md`. Baseline: `f8bcc3b`.
+
+**Meta:** IA Trabalhista Robusta 100% pronta para comercialização, com saldo zero.
+
+### O.1 Orçamento original (imutável)
+
+8 blocos, 42 tarefas. Base fixa: **173,25 h**. Reserva técnica separada: **52,00 h** (só com autorização expressa de DICO, registrada à parte). Teto com reserva: **225,25 h**.
+
+Colunas: `Cl` Claude Code executa; `Cx` Codex revisa de forma independente; `Int` Claude Code integra; `Hu` DICO ou advogado. ChatGPT coordena; DICO autoriza e decide.
+
+### B1 — Decisões estratégicas (9,75 h)
+
+| ID | Tarefa | Cl | Cx | Int | Hu | Total | Depende | Baixa quando | Saldo |
+|---|---|---|---|---|---|---|---|---|---|
+| 1.1 | Nome do produto (P-001) | 0,5 | 0 | 0 | 1 | 1,5 | — | decisão registrada | 0 |
+| 1.2 | Modelo de venda (cadastro assistido) | 0 | 0 | 0 | 1 | 1 | — | decisão registrada | 0 |
+| 1.3 | Cotas e limites dos planos (ARCH-002) | 1 | 0,5 | 0,25 | 0,5 | 2,25 | 1.2 | uma única tabela vigente | 2,25 |
+| 1.4 | Retenção de dados (P-005) | 0 | 0 | 0 | 2 | 2 | — | prazos registrados | 2 |
+| 1.5 | LLM ou mudança da promessa | 0,5 | 0 | 0 | 1 | 1,5 | — | decisão registrada | 0 |
+| 1.6 | Critério de release (P-004) | 0,5 | 0 | 0 | 1 | 1,5 | — | critério registrado | 1,5 |
+
+Subtotal B1: 9,75 h. Baixado: 4 h. Saldo: 5,75 h.
+
+### B2 — Produção e infraestrutura / ambiente restrito (27,25 h)
+
+| ID | Tarefa | Cl | Cx | Int | Hu | Total | Depende | Baixa quando | Saldo |
+|---|---|---|---|---|---|---|---|---|---|
+| 2.1 | Identificar serviço e banco | 1 | 0 | 0 | 2 | 3 | — | alvo confirmado | 3 |
+| 2.2 | Pendências do Railway e Canary | 0,5 | 0,25 | 0 | 2 | 2,75 | 2.1 | cada item com destino decidido | 2,75 |
+| 2.3 | Backup e restauração | 1,5 | 0,5 | 0,25 | 2 | 4,25 | 2.1 | restauração comprovada | 4,25 |
+| 2.4 | Persistência de anexos | 1,5 | 0,5 | 0,25 | 1 | 3,25 | 2.1 | arquivo sobrevive a novo deploy | 3,25 |
+| 2.5 | Backend, migrações e RLS, só dados sintéticos | 3 | 1 | 0,5 | 2 | 6,5 | 2.2, 2.3, 3.1, 3.2 | saúde e isolamento comprovados | 6,5 |
+| 2.6 | Frontend, CORS e domínio restritos | 1,5 | 0,5 | 0,25 | 1,5 | 3,75 | 2.5 | login de ponta a ponta | 3,75 |
+| 2.7 | Smoke e monitoramento | 2 | 0,5 | 0,25 | 1 | 3,75 | 2.6 | alerta testado | 3,75 |
+
+Subtotal B2: 27,25 h. Baixado: 0. Saldo: 27,25 h.
+
+### B3 — Segurança (16,25 h)
+
+| ID | Tarefa | Cl | Cx | Int | Hu | Total | Depende | Baixa quando | Saldo |
+|---|---|---|---|---|---|---|---|---|---|
+| 3.1 | Limite de tentativas de login | 1 | 0,5 | 0,25 | 0,25 | 2 | — | bloqueio testado | 2 |
+| 3.2 | Segredo e validade do token | 0,75 | 0,25 | 0,25 | 0,25 | 1,5 | — | segredo fraco é recusado | 1,5 |
+| 3.3 | Recuperação de senha por e-mail | 3 | 1 | 0,5 | 1 | 5,5 | — | fluxo testado | 5,5 |
+| 3.4 | Dependências vulneráveis | 2 | 0,5 | 0,5 | 0,5 | 3,5 | — | sem falha crítica ou alta sem tratamento | 3,5 |
+| 3.5 | Lint e auditoria no CI | 1,25 | 0,25 | 0,25 | 0 | 1,75 | 3.4 | CI verde | 1,75 |
+| 3.6 | Revisão de logs | 1 | 0,5 | 0 | 0,5 | 2 | 2.5 | sem dado sensível | 2 |
+
+Subtotal B3: 16,25 h. Baixado: 0. Saldo: 16,25 h.
+
+### B4 — LGPD (16,75 h)
+
+| ID | Tarefa | Cl | Cx | Int | Hu | Total | Depende | Baixa quando | Saldo |
+|---|---|---|---|---|---|---|---|---|---|
+| 4.1 | Termos, privacidade e aceite | 2 | 0,5 | 0,25 | 3 | 5,75 | 1.1 | advogado aprova e aceite é registrado | 5,75 |
+| 4.2 | Retenção e descarte | 2,5 | 1 | 0,5 | 1 | 5 | 1.4 | descarte testado | 5 |
+| 4.3 | Direitos do titular e exclusão | 2 | 1 | 0,5 | 1 | 4,5 | 1.4 | pedido atendido em teste | 4,5 |
+| 4.4 | Subprocessadores e LLM | 0,5 | 0 | 0 | 1 | 1,5 | 1.5 | lista publicada no texto | 1,5 |
+
+Subtotal B4: 16,75 h. Baixado: 0. Saldo: 16,75 h.
+
+### B5 — Confiabilidade jurídica (37,75 h)
+
+| ID | Tarefa | Cl | Cx | Int | Hu | Total | Depende | Baixa quando | Saldo |
+|---|---|---|---|---|---|---|---|---|---|
+| 5.1 | H1-B1 (faixa de 4–8 h) | 3 | 1 | 0,5 | 1,5 | 6 | — | critério confirmado por DICO e testado | 6 |
+| 5.2 | H2 (H2-R1 rejeitada; H2-R2 não autorizada) | 4 | 1,5 | 0,5 | 2 | 8 | autorização | correção aceita | 8 |
+| 5.3 | Verificações H3 | 2 | 0,5 | 0,25 | 1 | 3,75 | — | achados resolvidos | 3,75 |
+| 5.4 | Validar LLM, cota e fallback | 2 | 1 | 0,5 | 2 | 5,5 | 1.3, 1.5 | entrega igual ao texto vendido | 5,5 |
+| 5.5 | Advogado valida casos sintéticos | 3 | 1 | 0,5 | 8 | 12,5 | 5.1–5.4 | parecer assinado | 12,5 |
+| 5.6 | Aviso de revisão obrigatória | 1 | 0,25 | 0,25 | 0,5 | 2 | — | visível em tela e PDF | 2 |
+
+Subtotal B5: 37,75 h. Baixado: 0. Saldo: 37,75 h.
+
+### B6 — Operação comercial (17,25 h)
+
+| ID | Tarefa | Cl | Cx | Int | Hu | Total | Depende | Baixa quando | Saldo |
+|---|---|---|---|---|---|---|---|---|---|
+| 6.1 | Cadastro assistido | 2 | 0,5 | 0,25 | 1 | 3,75 | 1.2 | cliente de teste criado | 3,75 |
+| 6.2 | Tela de usuários | 2,5 | 0,75 | 0,25 | 0,5 | 4 | — | criar e desativar pela tela | 4 |
+| 6.3 | Cobrança Asaas real (P-010) | 2,5 | 1 | 0,5 | 2 | 6 | 2.5, autorização | cobrança e webhook comprovados | 6 |
+| 6.4 | Trial, inadimplência e cancelamento | 2 | 0,75 | 0,25 | 0,5 | 3,5 | 6.3 | três cenários testados | 3,5 |
+
+Subtotal B6: 17,25 h. Baixado: 0. Saldo: 17,25 h.
+
+### B7 — Experiência do usuário (18,25 h)
+
+| ID | Tarefa | Cl | Cx | Int | Hu | Total | Depende | Baixa quando | Saldo |
+|---|---|---|---|---|---|---|---|---|---|
+| 7.1 | Sinalizar Recursos e Sucessão como "em desenvolvimento" | 0,75 | 0,25 | 0 | 0,25 | 1,25 | DICO | sem tela que pareça pronta | 1,25 |
+| 7.2 | Fluxos completos, minutas e erros | 4 | 1 | 0,5 | 2 | 7,5 | — | roteiro de demonstração sem bloqueio | 7,5 |
+| 7.3 | PDF para cliente e advogado | 3 | 0,75 | 0,25 | 2 | 6 | 5.6 | modelos aprovados | 6 |
+| 7.4 | Textos e orientação | 2 | 0,25 | 0,25 | 1 | 3,5 | 1.5 | texto igual ao que o produto faz | 3,5 |
+
+Subtotal B7: 18,25 h. Baixado: 0. Saldo: 18,25 h.
+
+### B8 — Piloto e publicação (30 h)
+
+| ID | Tarefa | Cl | Cx | Int | Hu | Total | Depende | Baixa quando | Saldo |
+|---|---|---|---|---|---|---|---|---|---|
+| 8.1 | Suporte e runbook | 1 | 0,25 | 0 | 1 | 2,25 | 2.7 | incidente simulado | 2,25 |
+| 8.2 | Trilha de auditoria | 1,5 | 0,5 | 0,25 | 0,5 | 2,75 | — | ações críticas rastreáveis | 2,75 |
+| 8.3 | Piloto assistido | 6 | 1 | 1 | 10 | 18 | B3, B4, B5, 2.7, 8.1, 8.2 | sem bloqueador aberto | 18 |
+| 8.4 | Release gate | 1,5 | 1 | 0,5 | 1,5 | 4,5 | B1–B7, 8.3 | todos os critérios com evidência | 4,5 |
+| 8.5 | Publicação comercial | 1 | 0,25 | 0,25 | 1 | 2,5 | 8.4, autorização de DICO | publicado e verificado | 2,5 |
+
+Subtotal B8: 30 h. Baixado: 0. Saldo: 30 h.
+
+### O.2 Totais e saldo
+
+| Bloco | Tarefas | Cl | Cx | Int | Hu | Base | Baixado | Saldo |
+|---|---|---|---|---|---|---|---|---|
+| B1 | 6 | 2,5 | 0,5 | 0,25 | 6,5 | 9,75 | 4 | 5,75 |
+| B2 | 7 | 11 | 3,25 | 1,5 | 11,5 | 27,25 | 0 | 27,25 |
+| B3 | 6 | 9 | 3 | 1,75 | 2,5 | 16,25 | 0 | 16,25 |
+| B4 | 4 | 7 | 2,5 | 1,25 | 6 | 16,75 | 0 | 16,75 |
+| B5 | 6 | 15 | 5,25 | 2,5 | 15 | 37,75 | 0 | 37,75 |
+| B6 | 4 | 9 | 3 | 1,25 | 4 | 17,25 | 0 | 17,25 |
+| B7 | 4 | 9,75 | 2,25 | 1 | 5,25 | 18,25 | 0 | 18,25 |
+| B8 | 5 | 11 | 3 | 2 | 14 | 30 | 0 | 30 |
+| **Total** | **42** | 74,25 | 22,75 | 11,5 | 64,75 | **173,25** | **4** | **169,25** |
+
+Reserva: 52,00 h, utilizada 0. Progresso da etapa restante: 2,31%.
+
+### O.3 Critérios obrigatórios de comercialização
+
+- Nenhum dado real de cliente antes de B3, B4, 2.3 e 2.4 concluídos.
+- Nenhuma publicação comercial antes de B3, B4, B5 e do release gate (8.4).
+- Publicação (8.5) exige autorização específica de DICO.
+- Revisão do advogado responsável permanece obrigatória (`LEG-001`, `LEG-002`).
+
+### O.4 Regras de baixa e execução
+
+- A tarefa baixa inteira ou não baixa, pelas horas orçadas, independentemente do tempo consumido; o tempo real é registrado à parte.
+- Exige o critério da tabela e evidência ligada ao commit; havendo `Cx`, revisão sem bloqueio aberto; havendo código, integrado à `main`; havendo `Hu`, aceite humano.
+- Sem baixa duplicada. Tarefa encerrada só reabre com evidência concreta.
+- Árvore definitiva: sem novos replanejamentos gerais e sem ampliar escopo sem autorização de DICO.
+- Documentação mínima; prioridade a implementação, testes e integração.
+
+### O.5 Limitações das estimativas
+
+- Todas as horas são estimativas, inclusive as do Codex, que não foi invocado.
+- Prazo de 9 a 12 semanas supõe cerca de 10 h humanas por semana (DICO e advogado), premissa não confirmada.
+- O diagnóstico anterior do H1-B1 não foi recuperado; será recuperado na própria tarefa 5.1.
+- Excluir STOP-02, D-C5, D-C7 e Missão 007 por serem itens do DICO AI OPS é inferência.
+- A avaliação do fallback de IA vem de leitura de código, sem teste. Production não está validada.
+- Encerradas e preservadas: F1, F2, F4, H1-B2, H1-B3, H4, H5 e H6-T01. F3 é achado latente.
+
+### O.6 Régua vigente (2026-12-29)
+
+Etapa restante: 2,31% | baixadas 4,00 h | saldo 169,25 h | reserva intacta 52,00 h | tarefas 3/42 | blocos 0/8.
+
+### O.7 Baixas efetivadas
+
+Efetivas com a integração desta seção à `main`.
+
+| ID de baixa | Tarefa | Horas | Critério | Evidência | Data |
+|---|---|---|---|---|---|
+| B01-T01 | 1.1 Nome comercial | 1,50 | decisão registrada | `PROD-003`; `P-001` resolvido | 2026-12-29 |
+| B01-T02 | 1.2 Cadastro assistido | 1,00 | decisão registrada | `PROD-002`, item 2 | 2026-12-29 |
+| B01-T05 | 1.5 LLM ativo e validado (só decisão comercial) | 1,50 | decisão registrada | `PROD-002`, item 1; implementação e validação pendentes na 5.4; API paga não autorizada | 2026-12-29 |
