@@ -3,6 +3,13 @@ set -euo pipefail
 
 # Contract: SaaS limits (cases + AI) must enforce 402 when exceeded
 # Uses AUTH_ENABLED=false (dev admin tenant_id=1), so it is deterministic.
+#
+# DESTRUTIVO: cria casos, reescreve a assinatura e apaga contadores do tenant 1.
+# Só roda contra PostgreSQL local, descartável e nomeado *_test:
+#   CONTRACT_ISOLATED_DB=1 \
+#   DATABASE_URL=postgresql+psycopg2://USUARIO:SENHA@127.0.0.1:PORTA/NOME_test \
+#   ./scripts/contract_saas_limits.sh
+# `--check-guard` avalia apenas a barreira, sem conectar a nada.
 
 PORT="${PORT:-18099}"
 BASE="http://127.0.0.1:${PORT}"
@@ -11,17 +18,41 @@ RUN_ID="$(date +%s)"
 
 BACKEND_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_DIR="$(cd "${BACKEND_DIR}/.." && pwd)"
+VENV_DIR="${CONTRACT_VENV:-${REPO_DIR}/.venv}"
 LOG="/tmp/ia_trabalhista_contract_${RUN_ID}.log"
+
+refuse() {
+  # nunca imprime a URL: ela carrega senha
+  echo "[contract] REFUSED: $1" >&2
+  exit 3
+}
+
+guard_isolated_environment() {
+  [ "${CONTRACT_ISOLATED_DB:-}" = "1" ] || refuse "CONTRACT_ISOLATED_DB=1 ausente"
+  [ -z "${APP_ENV:-}" ] || [ "${APP_ENV}" = "test" ] || refuse "APP_ENV diferente de test"
+  [ -z "$(compgen -e | grep '^RAILWAY_' || true)" ] || refuse "variáveis RAILWAY_* presentes"
+  [[ "${PORT}" =~ ^[0-9]{1,5}$ ]] || refuse "PORT inválida"
+  [ -n "${DATABASE_URL:-}" ] || refuse "DATABASE_URL obrigatória (não há padrão)"
+  # Formato estrito: sem query string (libpq aceita ?host= e sobrepõe o host).
+  local re='^postgresql(\+psycopg2)?://[A-Za-z0-9_]+:[A-Za-z0-9_.~-]+@(127\.0\.0\.1|localhost):[0-9]{1,5}/[a-z0-9_]+_test$'
+  [[ "${DATABASE_URL}" =~ ${re} ]] || refuse "DATABASE_URL não é um PostgreSQL local com banco *_test"
+}
+
+guard_isolated_environment
+if [ "${1:-}" = "--check-guard" ]; then
+  echo "[contract] guard ok"
+  exit 0
+fi
+
+PSQL_URL="${DATABASE_URL/postgresql+psycopg2:\/\//postgresql:\/\/}"
+
+# ambiente limpo: nada de PG*, ~/.psqlrc ou ~/.pgpass
+run_psql() {
+  env -i PATH="${PATH}" PGPASSFILE=/dev/null psql -X "${PSQL_URL}" -v ON_ERROR_STOP=1 "$@"
+}
 
 reset_usage_counters() {
   # Determinismo: limpa usage_counters do tenant 1 e garante assinatura válida.
-  # - Local dev: tenta docker exec no container ia_trabalhista_db
-  # - CI: usa psql se disponível
-  if [ "${SKIP_DB_RESET:-0}" = "1" ]; then
-    echo "[contract] SKIP_DB_RESET=1 -> skipping reset"
-    return 0
-  fi
-
   echo "[contract] resetting usage_counters for tenant 1..."
 
 SQL_ENSURE_TENANT_1=$(cat <<'SQL'
@@ -106,27 +137,8 @@ END $$;
 SQL
 )
 
-  if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -Eq '^ia_trabalhista_db$'; then
-    docker exec -i ia_trabalhista_db psql -U ia_app_runtime -d ia_trabalhista -v ON_ERROR_STOP=1 -c "$SQL_ENSURE_TENANT_1" >/dev/null
-    docker exec -i ia_trabalhista_db psql -U ia_app_runtime -d ia_trabalhista -v ON_ERROR_STOP=1 -c "SELECT set_config('app.tenant_id','1',false); DELETE FROM usage_counters WHERE tenant_id=1;" >/dev/null
-    return 0
-  fi
-
-  if command -v psql >/dev/null 2>&1; then
-    # Usa DATABASE_URL do env se existir, senão tenta localhost padrão
-    if [ -n "${DATABASE_URL:-}" ]; then
-      # SQLAlchemy URL -> psql precisa de libpq URL. Se já for postgres://, ok. Se for postgresql+psycopg2://, converte.
-      PSQL_URL="${DATABASE_URL/postgresql+psycopg2:\/\//postgresql:\/\/}"
-      psql "${PSQL_URL}" -v ON_ERROR_STOP=1 -c "$SQL_ENSURE_TENANT_1" >/dev/null
-      psql "${PSQL_URL}" -v ON_ERROR_STOP=1 -c "SELECT set_config('app.tenant_id','1',false); DELETE FROM usage_counters WHERE tenant_id=1;" >/dev/null
-    else
-      psql "postgresql://ia_trab_user:ia_trab_pass@localhost:5432/ia_trab" -v ON_ERROR_STOP=1 -c "$SQL_ENSURE_TENANT_1" >/dev/null
-      psql "postgresql://ia_trab_user:ia_trab_pass@localhost:5432/ia_trab" -v ON_ERROR_STOP=1 -c "SELECT set_config('app.tenant_id','1',false); DELETE FROM usage_counters WHERE tenant_id=1;" >/dev/null
-    fi
-    return 0
-  fi
-
-  echo "[contract] WARN: could not reset usage_counters (no docker/psql)."
+  run_psql -c "$SQL_ENSURE_TENANT_1" >/dev/null
+  run_psql -c "SELECT set_config('app.tenant_id','1',false); DELETE FROM usage_counters WHERE tenant_id=1;" >/dev/null
 }
 
 echo "[contract] repo=${REPO_DIR}"
@@ -134,31 +146,36 @@ echo "[contract] backend=${BACKEND_DIR}"
 echo "[contract] port=${PORT}"
 echo "[contract] log=${LOG}"
 
-# Ensure DB container is running (best-effort)
-# Local dev may use docker container ia_trabalhista_db; CI uses postgres service.
-if command -v docker >/dev/null 2>&1; then
-  if docker ps -a --format '{{.Names}}' | grep -Eq '^ia_trabalhista_db$'; then
-    if ! docker ps --format '{{.Names}}' | grep -Eq '^ia_trabalhista_db$'; then
-      echo "[contract] starting docker container ia_trabalhista_db..."
-      docker start ia_trabalhista_db >/dev/null || true
-      sleep 1
-    fi
-  fi
+# Um servidor já escutando na porta receberia as escritas no lugar do nosso.
+if curl -fsS "${BASE}/openapi.json" >/dev/null 2>&1; then
+  refuse "porta ${PORT} já atendida por outro servidor"
 fi
+
+# Banco com outros tenants não é descartável.
+OTHERS="$(run_psql -tAc 'SELECT count(*) FROM tenants WHERE id <> 1')" || refuse "banco de teste inacessível ou sem migrações"
+[ "${OTHERS}" = "0" ] || refuse "banco contém outros tenants"
 
 # Start API
 echo "[contract] starting uvicorn..."
-cd "${REPO_DIR}"
-# shellcheck disable=SC1091
-source .venv/bin/activate
 cd "${BACKEND_DIR}"
+STORAGE_DIR="$(mktemp -d)"
 
-AUTH_ENABLED=false \
-APP_ENV=test \
-PLAN_LIMITS_TEST_OVERRIDE=true \
-PLAN_BASIC_CASES_PER_MONTH=2 \
-PLAN_BASIC_AI_ANALYSES_PER_MONTH=1 \
-uvicorn app.main:app --port "${PORT}" --log-level warning >"${LOG}" 2>&1 &
+# env -i: nenhuma credencial do shell chega ao backend.
+# IA_TRAB_TEST_MODE=1: app/core/settings.py não carrega o .env da raiz.
+env -i \
+  PATH="${PATH}" \
+  IA_TRAB_TEST_MODE=1 \
+  APP_ENV=test \
+  AUTH_ENABLED=false \
+  JWT_SECRET=contract-synthetic-jwt-secret-not-a-real-secret \
+  DATABASE_URL="${DATABASE_URL}" \
+  CASE_ATTACHMENT_STORAGE_DIR="${STORAGE_DIR}" \
+  LLM_ANALYSIS_ENABLED=false \
+  PAYMENT_PROVIDER=manual \
+  PLAN_LIMITS_TEST_OVERRIDE=true \
+  PLAN_BASIC_CASES_PER_MONTH=2 \
+  PLAN_BASIC_AI_ANALYSES_PER_MONTH=1 \
+  "${VENV_DIR}/bin/python" -m uvicorn app.main:app --port "${PORT}" --log-level warning >"${LOG}" 2>&1 &
 PID=$!
 
 cleanup() {

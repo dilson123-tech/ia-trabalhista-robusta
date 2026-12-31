@@ -169,9 +169,10 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      DATABASE_URL: postgresql+psycopg2://ia_trab_user:ia_trab_pass@localhost:5432/ia_trab
+      DATABASE_URL: postgresql+psycopg2://ia_trab_user:ia_trab_pass@localhost:5432/ia_trab_contract_test
       JWT_SECRET: dummy_jwt_secret_for_ci_which_is_long_enough_1234567890
       AUTH_ENABLED: "false"
+      CONTRACT_ISOLATED_DB: "1"
       PLAN_BASIC_CASES_PER_MONTH: "2"
       PLAN_BASIC_AI_ANALYSES_PER_MONTH: "1"
 
@@ -179,13 +180,13 @@ jobs:
       postgres:
         image: postgres:15
         env:
-          POSTGRES_DB: ia_trab
+          POSTGRES_DB: ia_trab_contract_test
           POSTGRES_USER: ia_trab_user
           POSTGRES_PASSWORD: ia_trab_pass
         ports:
           - "5432:5432"
         options: >-
-          --health-cmd="pg_isready -U ia_trab_user -d ia_trab"
+          --health-cmd="pg_isready -U ia_trab_user -d ia_trab_contract_test"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5

@@ -779,3 +779,6 @@ Horas humanas nao medidas. Estimativas globais e orcamento nao alterados.
   agregados.
 - Antes de qualquer deploy (tarefa 2.5): levantar tenants sem assinatura, que
   passarão a ficar somente em consulta.
+- Barreira de deploy registrada na tarefa 2.5:
+  `docs/BARREIRA_DEPLOY_2_5.md` (barreira de processo, sem trava técnica). A regra para consumo não
+  reconstituível é proposta pendente de aprovação; nada foi implementado.

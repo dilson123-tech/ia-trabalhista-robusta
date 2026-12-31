@@ -1,0 +1,37 @@
+
+> frontend@0.0.0 lint
+> eslint .
+
+
+<repo>/frontend/src/App.tsx
+  408:6  warning  React Hook useEffect has a missing dependency: 'refreshPortfolioAndUsage'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+<repo>/frontend/src/components/CaseCard.tsx
+  201:6  warning  React Hook useEffect has missing dependencies: 'assistantDestinationRequest', 'handleOpenWitnessForm', and 'isSelected'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+<repo>/frontend/src/components/CaseTimelinePanel.tsx
+  173:6  warning  React Hook useEffect has a missing dependency: 'loadTimeline'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+<repo>/frontend/src/components/expansion/EditorModulePanel.tsx
+  569:6  warning  React Hook useEffect has a missing dependency: 'upsertDocumentInList'. Either include it or remove the dependency array      react-hooks/exhaustive-deps
+  581:6  warning  React Hook useEffect has a missing dependency: 'handleGenerateReadyPiece'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+<repo>/frontend/src/components/expansion/ExpansionWorkspace.tsx
+  39:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+<repo>/frontend/src/components/expansion/ExpansionWorkspace.tsx:39:5
+  37 |   useEffect(() => {
+  38 |     if (!forcedModule) return
+> 39 |     setActiveModule(forcedModule)
+     |     ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  40 |   }, [forcedModule, forcedModuleRequestId])
+  41 |
+  42 |   if (!showAdvancedTools) {  react-hooks/set-state-in-effect
+
+✖ 6 problems (1 error, 5 warnings)

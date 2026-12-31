@@ -1,0 +1,7 @@
+RED   1260f9c: ======================== 18 failed, 7 passed in 21.50s =========================
+GREEN 8c51628: ============================= 25 passed in 26.56s ==============================
+lint  7da2af0: ✖ 6 problems (1 error, 5 warnings)
+lint  8c51628: ✖ 6 problems (1 error, 5 warnings)
+lint: mesmos achados (desconsiderando linha e coluna)
+ExpansionWorkspace.tsx (blob) 7da2af0: 6f00d3ac0285b4ff6dc22ed6976bb8f4597e9846
+ExpansionWorkspace.tsx (blob) 8c51628: 6f00d3ac0285b4ff6dc22ed6976bb8f4597e9846
