@@ -11,11 +11,8 @@ antes que qualquer um dos outros seja criado ou editado.
 Este é um produto real destinado ao mercado jurídico, não um projeto de estudo.
 Toda decisão de agente deve ser tomada com esse peso.
 
-A nomenclatura oficial do produto (ex.: "IA Trabalhista Robusta" versus "Plataforma
-Jurídica Pro") **permanece decisão humana pendente**, a ser formalmente registrada
-em `DECISIONS.md` quando esse documento for criado e aprovado. Este documento e o
-título acima são deliberadamente neutros quanto a esse ponto e não devem ser lidos
-como uma escolha antecipada.
+O nome comercial definitivo do produto é **IA Trabalhista Robusta** (`PROD-003`
+em `DECISIONS.md`).
 
 ---
 

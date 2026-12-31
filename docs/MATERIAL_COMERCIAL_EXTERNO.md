@@ -1,5 +1,9 @@
 # Material Comercial Externo — IA Trabalhista Robusta
 
+> **Planos (PROD-004, 2026-12-30):** Basic, Pro e Office, conforme
+> `docs/TABELA_COMERCIAL_INICIAL.md`. "Piloto Controlado" é condição
+> promocional (preço e duração a definir), não um plano.
+
 ## O que é o IA Trabalhista Robusta
 O **IA Trabalhista Robusta** é uma plataforma SaaS jurídica focada em **operação trabalhista**, criada para ajudar advogados e escritórios a organizar casos, acelerar a análise inicial e gerar artefatos executivos com mais consistência e produtividade.
 
@@ -74,7 +78,6 @@ A entrada mais segura e recomendada hoje acontece por:
 
 ## Planos iniciais
 Planos comerciais oficiais nesta fase:
-- **Piloto Controlado**
 - **Basic**
 - **Pro**
 - **Office**

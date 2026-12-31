@@ -1,6 +1,11 @@
 from sqlalchemy.orm import Session
-from app.core.plans import limits_for
-from app.services.plan_enforcement import get_effective_plan, get_case_capacity_summary
+from app.core.plans import limits_for, plan_catalog
+from app.services.plan_enforcement import (
+    count_active_users,
+    current_cycle_start,
+    get_case_capacity_summary,
+    get_effective_plan,
+)
 from app.models.usage_counter import UsageCounter
 from fastapi import Depends
 from app.db.session import get_db
@@ -10,7 +15,6 @@ from fastapi import Depends
 from app.core.security import require_auth
 from fastapi import APIRouter
 
-from datetime import date
 router = APIRouter(
     prefix="/usage",
     tags=["usage"],
@@ -32,7 +36,7 @@ def usage_summary_v2(
     db: Session = Depends(get_db),
 ):
     tenant_id = claims["tenant_id"]
-    month = date.today().replace(day=1)
+    month = current_cycle_start(db, tenant_id)
 
     eff = get_effective_plan(db, tenant_id)
     lim = limits_for(eff.plan_type)
@@ -49,18 +53,22 @@ def usage_summary_v2(
     remaining_cases = max(lim.cases_per_month - used_cases, 0)
     remaining_ai = max(lim.ai_analyses_per_month - used_ai, 0)
     storage = get_case_capacity_summary(db, tenant_id)
+    active_users = count_active_users(db, tenant_id)
 
     return {
         "tenant_id": tenant_id,
         "month": month.isoformat(),
         "plan": {"type": getattr(eff.plan_type, "value", str(eff.plan_type)), "status": str(eff.status)},
+        "catalog": plan_catalog(),
         "limits": {
+            "users": lim.users_limit,
             "cases_per_month": lim.cases_per_month,
             "active_cases": storage.active_cases_limit,
             "case_records": storage.case_records_limit,
             "ai_analyses_per_month": lim.ai_analyses_per_month,
         },
         "used": {
+            "users": active_users,
             "cases_created": used_cases,
             "ai_analyses_generated": used_ai,
             "active_cases": storage.active_cases,
@@ -68,6 +76,7 @@ def usage_summary_v2(
             "case_records": storage.case_records,
         },
         "remaining": {
+            "users": max(lim.users_limit - active_users, 0),
             "cases": remaining_cases,
             "ai_analyses": remaining_ai,
             "active_cases": storage.remaining_active_cases,

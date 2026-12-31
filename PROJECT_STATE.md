@@ -763,3 +763,9 @@ Horas humanas nao medidas. Estimativas globais e orcamento nao alterados.
 - Alteração exclusivamente documental. Nenhum teste local; nenhuma
   funcionalidade implementada; Production não validada.
 - Próxima tarefa: 1.3 (2,25 h), não iniciada, conforme `NEXT_STEP.md`.
+
+## Q. Checkpoint 2026-12-30 — Tarefa 1.3 em revisão
+
+- Decisão `PROD-004` implementada na branch `feat/b01-t03-planos-comerciais`,
+  sem merge. Saldo inalterado: 169,25 h; reserva 52,00 h intacta.
+- Encaminhamentos: `ROADMAP.md`, Seção O.2.1. Production não validada.

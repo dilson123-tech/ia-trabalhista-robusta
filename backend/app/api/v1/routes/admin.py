@@ -14,7 +14,7 @@ from sqlalchemy import func, text
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.plans import PlanType, limits_for
+from app.core.plans import PlanType, TRIAL_DAYS, limits_for
 from app.core.tenant import clear_tenant_on_session, set_tenant_on_session
 from app.core.security import pwd_context
 from app.db.session import get_db, get_admin_db
@@ -26,16 +26,19 @@ from app.models.tenant_member import TenantMember
 from app.models.usage_counter import UsageCounter
 from app.models.tenant_usage_event import TenantUsageEvent
 from app.models.user import User
-from app.services.plan_enforcement import get_effective_plan
+from app.services.plan_enforcement import (
+    count_active_users,
+    current_cycle_start,
+    get_effective_plan,
+    next_expiration,
+)
 from app.services.payment_checkout import PaymentCheckoutError, create_checkout_session
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 logger = logging.getLogger(__name__)
 
 PLAN_MONTHLY_PRICES_CENTS = {
-    "basic": 24700,
-    "pro": 49700,
-    "office": 109700,
+    plan.value: limits_for(plan).price_cents for plan in PlanType
 }
 
 PLAN_ORDER = {
@@ -103,7 +106,7 @@ class OnboardingBootstrapIn(BaseModel):
     tenant_name: str = Field(..., min_length=3, max_length=150, description="Nome do tenant/escritório")
     username: str = Field(..., min_length=3, max_length=80, description="Usuário responsável inicial")
     password: str = Field(..., min_length=8, max_length=128, description="Senha inicial do responsável")
-    trial_days: int = Field(default=7, ge=1, le=30, description="Duração do trial inicial em dias")
+    trial_days: int = Field(default=TRIAL_DAYS, ge=TRIAL_DAYS, le=TRIAL_DAYS, description="Duração fixa do trial (PROD-004)")
 
 
 class BillingRequestCreateIn(BaseModel):
@@ -166,6 +169,13 @@ def admin_create_billing_request(
             amount_cents = PLAN_MONTHLY_PRICES_CENTS.get(requested_plan_type)
             if amount_cents is None:
                 raise HTTPException(status_code=422, detail="Preço do plano solicitado não configurado.")
+
+            users_limit = limits_for(requested_plan).users_limit
+            if count_active_users(db, tenant_id) > users_limit:
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"O plano solicitado permite {users_limit} usuários. Desative usuários antes da troca.",
+                )
 
         expires_at = datetime.now(timezone.utc) + timedelta(minutes=30)
 
@@ -404,7 +414,7 @@ def admin_mark_billing_request_paid(
         if billing is None:
             raise HTTPException(status_code=404, detail="Billing request não encontrada.")
 
-        if billing.status in ("canceled", "expired", "failed"):
+        if billing.status in ("paid", "canceled", "expired", "failed"):
             raise HTTPException(status_code=409, detail="Billing request não pode ser marcada como paga no status atual.")
 
         if payload.payment_method is not None and payload.payment_method not in ("pix", "credit_card", "debit_card"):
@@ -416,13 +426,13 @@ def admin_mark_billing_request_paid(
 
         requested_plan = PlanType(billing.requested_plan_type)
         lim = limits_for(requested_plan)
-        new_expires_at = paid_at + timedelta(days=30)
 
         sub = (
             db.query(Subscription)
             .filter(Subscription.tenant_id == billing.tenant_id)
             .one_or_none()
         )
+        new_expires_at = next_expiration(sub, billing.requested_plan_type, paid_at)
 
         if sub is None:
             sub = Subscription(
@@ -978,11 +988,10 @@ def admin_usage_summary(
     tenant_id: int,
     db: Session = Depends(get_db),
 ):
-    month = date.today().replace(day=1)
-
     try:
         # RLS: opera “como” o tenant alvo
         set_tenant_on_session(db, tenant_id)
+        month = current_cycle_start(db, tenant_id)
 
         eff = get_effective_plan(db, tenant_id)
         lim = limits_for(eff.plan_type)
@@ -1026,20 +1035,17 @@ def admin_usage_summary(
 @router.get("/tenants/{tenant_id}/usage/export", dependencies=[Depends(require_admin_key)])
 def admin_usage_export(
     tenant_id: int,
-    month: Optional[date] = Query(default=None, description="Primeiro dia do mês, ex: 2026-02-01"),
+    month: Optional[date] = Query(default=None, description="Início do ciclo (YYYY-MM-DD); padrão: ciclo vigente"),
     format: str = Query(default="json", description="json|csv"),
     db: Session = Depends(get_db),
 ):
-    m = month or date.today().replace(day=1)
-    if m.day != 1:
-        raise HTTPException(status_code=422, detail="month deve ser o primeiro dia do mês (YYYY-MM-01).")
-
     fmt = (format or "json").strip().lower()
     if fmt not in ("json", "csv"):
         raise HTTPException(status_code=422, detail="format inválido (use json|csv).")
 
     try:
         set_tenant_on_session(db, tenant_id)
+        m = month or current_cycle_start(db, tenant_id)
 
         eff = get_effective_plan(db, tenant_id)
         lim = limits_for(eff.plan_type)
@@ -1225,7 +1231,6 @@ def admin_tenant_usage_full(
     Visão consolidada do tenant para backoffice/admin.
     Junta tenant, subscription, users e usage summary atual.
     """
-    month = date.today().replace(day=1)
 
     try:
         tenant = db.query(Tenant).filter(Tenant.id == tenant_id).one_or_none()
@@ -1262,6 +1267,7 @@ def admin_tenant_usage_full(
         eff = get_effective_plan(db, tenant_id)
         lim = limits_for(eff.plan_type)
 
+        month = current_cycle_start(db, tenant_id)
         row = (
             db.query(UsageCounter)
             .filter(UsageCounter.tenant_id == tenant_id, UsageCounter.month == month)

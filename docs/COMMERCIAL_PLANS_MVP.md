@@ -11,33 +11,38 @@ Define o que já está valendo de verdade para operação, trial, upgrade e limi
 
 ## Planos oficiais do MVP
 
-### 1. Basic
+Aprovados em `PROD-004`; fonte no código: `backend/app/core/plans.py`.
+
+### 1. Basic — R$ 247/mês
+- até **2 usuários**
 - até **50 casos ativos**
 - até **200 registros no acervo**
-- até **20 análises de IA por mês**
+- até **20 análises de IA por ciclo**
 
-### 2. Pro
+### 2. Pro — R$ 497/mês
+- até **5 usuários**
 - até **200 casos ativos**
 - até **1000 registros no acervo**
-- até **100 análises de IA por mês**
+- até **100 análises de IA por ciclo**
 
-### 3. Office
+### 3. Office — R$ 1.097/mês
+- até **10 usuários**
 - até **1000 casos ativos**
 - até **10000 registros no acervo**
-- até **500 análises de IA por mês**
+- até **500 análises de IA por ciclo**
 
 ---
 
 ## Status comerciais oficiais
 
 ### trial
-Uso em período de teste, com limites efetivos do plano aplicado ao tenant.
+7 dias, com os limites do Basic.
 
 ### active
 Assinatura operacional ativa.
 
-### canceled
-Tenant continua operando com **limites efetivos do plano basic** até regularização comercial.
+### expired / canceled
+Novas operações bloqueadas; consulta e exportação preservadas.
 
 ---
 
@@ -99,28 +104,21 @@ Mensagem operacional atual:
 ---
 
 ## Regra de trial
-Na ausência de subscription válida, o produto opera com comportamento efetivo de **basic/trial**.
-
-Isso permite:
-- onboarding controlado
-- piloto limitado
-- uso inicial sem abrir a porteira operacional do plano superior
+Trial de 7 dias. O autoprovisionamento não está liberado comercialmente; o
+cadastro é assistido.
 
 ---
 
-## Regra de expiração/cancelamento
-Quando a assinatura não estiver mais operacional, o enforcement efetivo recai para o nível **basic** até regularização comercial.
-
-No caso de `canceled`, isso é regra explícita.
-A operação comercial deve tratar esse estado como tenant sem benefício do plano superior.
+## Regra de vencimento e cancelamento
+Vencida ou cancelada, a assinatura não permite novas operações (casos, análises,
+documentos, usuários). Consulta, exportação, renovação, troca de senha e
+desativação de usuários continuam disponíveis.
 
 ---
 
 ## O que este documento NÃO promete
-Este documento não fixa preço público final em reais.
-Ele fixa a **estrutura oficial de planos do produto**, os limites reais já implementados e a regra comercial/operacional usada no MVP vendável.
-
-A precificação final pode ser negociada em proposta comercial, piloto assistido ou contrato, sem quebrar esta estrutura.
+Não promete cobrança recorrente automática nem desconto anual. O preço e a
+duração da condição promocional de Piloto ainda não foram definidos.
 
 ---
 

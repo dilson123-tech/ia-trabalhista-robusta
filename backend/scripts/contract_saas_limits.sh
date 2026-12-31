@@ -148,6 +148,7 @@ source .venv/bin/activate
 cd "${BACKEND_DIR}"
 
 AUTH_ENABLED=false \
+PLAN_LIMITS_TEST_OVERRIDE=true \
 PLAN_BASIC_CASES_PER_MONTH=2 \
 PLAN_BASIC_AI_ANALYSES_PER_MONTH=1 \
 uvicorn app.main:app --port "${PORT}" --log-level warning >"${LOG}" 2>&1 &

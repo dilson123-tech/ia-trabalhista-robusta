@@ -3,7 +3,7 @@ from typing import Literal
 
 import jwt
 from passlib.context import CryptContext
-from fastapi import HTTPException, status, Depends
+from fastapi import HTTPException, status, Depends, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy import text
 from sqlalchemy import select, inspect, Table, MetaData
@@ -101,13 +101,35 @@ def _ensure_dev_tenant(db: "Session", tenant_id: int = 1) -> None:
 
     db.execute(tenants.insert().values(**payload))
 
+# Escritas permitidas com assinatura vencida/cancelada: renovar, proteger a conta
+# e reduzir acesso. Consultas e exportações são GET e não passam pelo bloqueio.
+_ALLOWED_WHEN_BLOCKED = (
+    "/billing/plan-change",
+    "/auth/me/password",
+    "/deactivate",
+)
+
+
+def _block_writes_when_not_operational(request: Request, db: Session, tenant_id: int) -> None:
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return
+    if request.url.path.rstrip("/").endswith(_ALLOWED_WHEN_BLOCKED):
+        return
+
+    from app.services.plan_enforcement import ensure_subscription_operational
+
+    ensure_subscription_operational(db, tenant_id)
+
+
 def require_auth(
+    request: Request,
     creds: HTTPAuthorizationCredentials = Depends(bearer),
     db: Session = Depends(get_db),
 ):
     if not settings.AUTH_ENABLED:
         set_tenant_on_session(db, 1)
         _ensure_dev_tenant(db, 1)
+        _block_writes_when_not_operational(request, db, 1)
         return {"sub": "dev", "role": "admin", "tenant_id": 1}
 
     if not creds or not creds.credentials:
@@ -151,6 +173,9 @@ def require_auth(
     ).fetchone()
     if not member:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="invalid tenant membership")
+
+    # 6) assinatura vencida/cancelada bloqueia novas operações.
+    _block_writes_when_not_operational(request, db, tenant_id)
 
     return claims
 

@@ -37,109 +37,70 @@ Isso significa:
 
 ## Oferta comercial inicial
 
-### 1) Piloto Controlado
+Estrutura aprovada por DICO em 2026-12-30 (`PROD-004` em `DECISIONS.md`). Os
+valores aplicados pelo sistema vêm de `backend/app/core/plans.py`.
 
-**Perfil indicado**
-- escritório pequeno
-- advogado autônomo
-- operação que quer validar ganho de produtividade antes de adoção maior
+### 1) Basic
 
-**Preço mensal sugerido**
-- **R$ 497/mês**
+**Perfil indicado:** advogado autônomo ou escritório enxuto
 
-**Inclui**
-- 1 usuário principal
-- até 50 casos ativos
-- até 200 análises por mês
-- geração de Executive Summary
-- geração de Executive Report
-- geração de Executive PDF
-- onboarding inicial assistido
-- suporte assíncrono comercial/técnico em horário comercial
-
-**Objetivo da oferta**
-- reduzir barreira de entrada
-- gerar primeiros casos reais de uso
-- validar percepção de valor
-- transformar piloto em plano recorrente maior
-
----
-
-### 2) Basic
-
-**Perfil indicado**
-- advogado autônomo com operação recorrente
-- escritório enxuto com uso frequente da esteira analítica
-
-**Preço mensal sugerido**
-- **R$ 997/mês**
+**Mensalidade:** **R$ 247/mês**
 
 **Inclui**
 - até 2 usuários
-- até 150 casos ativos
-- até 600 análises por mês
-- geração de Executive Summary
-- geração de Executive Report
-- geração de Executive PDF
-- suporte padrão
-- onboarding remoto padrão
-
-**Objetivo da oferta**
-- atender a operação jurídica recorrente com uso real de produtividade
-- posicionar o produto como ferramenta de rotina, não apenas teste
+- até 50 casos ativos
+- até 200 registros no acervo
+- até 20 análises de IA por ciclo da assinatura
+- Executive Summary, Executive Report e Executive PDF
 
 ---
 
-### 3) Pro
+### 2) Pro
 
-**Perfil indicado**
-- escritório em crescimento
-- operação com volume mais forte de casos
-- necessidade de uso frequente dos artefatos executivos
+**Perfil indicado:** escritório em crescimento, operação recorrente
 
-**Preço mensal sugerido**
-- **R$ 1.997/mês**
+**Mensalidade:** **R$ 497/mês**
 
 **Inclui**
 - até 5 usuários
-- até 400 casos ativos
-- até 1.500 análises por mês
-- geração de Executive Summary
-- geração de Executive Report
-- geração de Executive PDF
-- prioridade moderada de suporte
-- onboarding assistido
-
-**Objetivo da oferta**
-- capturar escritórios com maior maturidade operacional
-- elevar ticket sem prometer implantação enterprise completa
+- até 200 casos ativos
+- até 1.000 registros no acervo
+- até 100 análises de IA por ciclo da assinatura
+- Executive Summary, Executive Report e Executive PDF
 
 ---
 
-### 4) Office
+### 3) Office
 
-**Perfil indicado**
-- escritório estruturado
-- operação multiusuário
-- uso intenso da plataforma na rotina
+**Perfil indicado:** escritório estruturado, operação multiusuário
 
-**Preço mensal sugerido**
-- **R$ 3.497/mês**
+**Mensalidade:** **R$ 1.097/mês**
 
 **Inclui**
 - até 10 usuários
 - até 1.000 casos ativos
-- até 4.000 análises por mês
-- geração de Executive Summary
-- geração de Executive Report
-- geração de Executive PDF
-- suporte prioritário
-- onboarding mais próximo
-- revisão operacional inicial de uso
+- até 10.000 registros no acervo
+- até 500 análises de IA por ciclo da assinatura
+- Executive Summary, Executive Report e Executive PDF
 
-**Objetivo da oferta**
-- criar degrau premium inicial
-- permitir venda de maior valor sem entrar ainda em escopo enterprise customizado
+---
+
+### Piloto (condição promocional)
+
+O Piloto **não é um plano**: é uma condição promocional sobre os planos acima.
+Preço e duração promocionais ainda não foram definidos; não ofertar valores até
+a decisão.
+
+### Trial, vencimento e renovação
+
+- trial de 7 dias;
+- assinatura mensal, em ciclos de 30 dias, com renovação pelo próprio cliente;
+- não há cobrança recorrente automática nesta versão;
+- após o vencimento ou cancelamento, novas operações ficam bloqueadas; consulta
+  e exportação dos dados continuam disponíveis.
+
+A viabilidade econômica das cotas de IA será validada antes da liberação
+comercial (tarefa 5.4 do roadmap).
 
 ---
 
@@ -182,41 +143,16 @@ Se, em algum momento, a tabela comercial divergir dos limites técnicos implemen
 
 ## Modelo de cobrança inicial
 
-### Mensal
-- cobrança recorrente mensal
-- cancelamento mediante regra contratual simples
-- reajuste apenas em revisão comercial futura
-
-### Implantação / onboarding
-Sugestão inicial:
-
-- **Piloto Controlado:** sem taxa de implantação
-- **Basic:** sem taxa de implantação
-- **Pro:** taxa opcional de onboarding assistido de **R$ 600**
-- **Office:** taxa opcional de onboarding assistido de **R$ 1.200**
-
----
-
-## Desconto anual sugerido
-
-Para contratos anuais, pode ser aplicada uma política simples:
-
-- pagamento anual antecipado com desconto equivalente a **10%**
-
-Regra:
-- só aplicar desconto anual quando o processo de onboarding estiver minimamente estabilizado
+- mensalidade, sem recorrência automática nesta versão;
+- desconto anual: reservado para decisão futura, não ofertar;
+- taxas de onboarding: não integram a estrutura aprovada, não cobrar.
 
 ---
 
 ## Oferta recomendada para início real
 
-A recomendação mais segura de entrada comercial hoje é:
-
-1. **Piloto Controlado**
-2. **Basic**
-3. subir para **Pro** ou **Office** apenas quando houver aderência real do cliente
-
-Isso reduz risco operacional e evita prometer escala maior cedo demais.
+1. **Basic**, com cadastro assistido
+2. **Pro** ou **Office** quando houver aderência real do cliente
 
 ---
 

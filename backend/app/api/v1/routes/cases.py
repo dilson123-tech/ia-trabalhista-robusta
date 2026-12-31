@@ -20,7 +20,7 @@ from app.services.executive_summary_engine import generate_executive_summary
 from app.services.analysis_foundations import build_analysis_foundations
 from app.services import analyze_case
 from app.services.usage import register_usage
-from app.services.plan_enforcement import enforce_plan_limits, PlanAction
+from app.services.plan_enforcement import enforce_plan_limits, get_effective_plan, PlanAction
 router = APIRouter(
     prefix="/cases",
     tags=["cases"],
@@ -500,6 +500,9 @@ def _enrich_case_analysis_record_with_case_context(db: Session, record: CaseAnal
     record.analysis = full_analysis
     record.executive_data = executive_data
 
+    if not get_effective_plan(db, current_user["tenant_id"]).operational:
+        return record  # assinatura vencida: consulta sem gravar
+
     db.add(record)
     db.commit()
     db.refresh(record)
@@ -849,11 +852,11 @@ def analyze_case_endpoint(
             "source": "cache",
         }
 
+    enforce_plan_limits(db, current_user["tenant_id"], PlanAction.AI_ANALYSIS_CREATE)
+
     if existing_analysis and force:
         db.delete(existing_analysis)
         db.commit()
-
-    enforce_plan_limits(db, current_user["tenant_id"], PlanAction.AI_ANALYSIS_CREATE)
 
     analysis = analyze_case(
 
@@ -1237,7 +1240,9 @@ def generate_executive_pdf_route(
             "strategic": strategic,
         }
 
-        if analysis:
+        if analysis and not get_effective_plan(db, current_user["tenant_id"]).operational:
+            pass  # assinatura vencida: exporta sem gravar
+        elif analysis:
             analysis.risk_level = analysis_data.get("risk_level", "medium")
             analysis.summary = analysis_data.get("summary", "")
             analysis.issues = analysis_data.get("issues", [])

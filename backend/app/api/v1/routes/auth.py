@@ -13,7 +13,8 @@ from app.core.security import issue_token, require_auth, require_role, pwd_conte
 import app.db.session as db_session
 from app.db.session import AdminDatabaseNotConfigured, get_admin_db, get_db
 from app.core.tenant import set_tenant_on_session
-from app.core.plans import PlanType, limits_for
+from app.core.plans import PlanType, TRIAL_DAYS, limits_for
+from app.services.plan_enforcement import enforce_user_limit
 from app.models.tenant_member import TenantMember
 from app.models.user import User
 from app.schemas.auth import LoginIn, TokenOut, UserOut, SeedAdminIn, ChangePasswordIn
@@ -129,7 +130,8 @@ def _ensure_membership(db: Session, admin_db: Session, u: User) -> TenantMember:
     tenant_id = _ensure_tenant_id(db, u.username)
     # RLS FORCE: operar como tenant alvo para inserts/updates
     set_tenant_on_session(db, tenant_id)
-    exp = _dt.datetime.utcnow() + _dt.timedelta(days=30)
+    enforce_user_limit(db, tenant_id)
+    exp = _dt.datetime.utcnow() + _dt.timedelta(days=TRIAL_DAYS)
     basic_limits = limits_for(PlanType.basic)
     db.execute(
         text(
@@ -230,6 +232,7 @@ def seed_admin(
             username=payload.username,
             password_hash=pwd_context.hash(payload.password),
             role=payload.role,
+            is_active=True,
         )
         db.add(u)
         try:
@@ -267,10 +270,13 @@ def create_user(
     if existing:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="username already exists")
 
+    enforce_user_limit(db, tenant_id)
+
     u = User(
         username=payload.username,
         password_hash=pwd_context.hash(payload.password),
         role=payload.role,
+        is_active=True,
     )
     db.add(u)
     db.flush()
@@ -332,6 +338,9 @@ def activate_user(
     ).scalar_one_or_none()
     if not u:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="user not found")
+
+    if not u.is_active:
+        enforce_user_limit(db, tenant_id)
 
     u.is_active = True
     db.add(u)

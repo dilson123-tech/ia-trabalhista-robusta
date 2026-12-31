@@ -1,5 +1,9 @@
 # GO TO MARKET MÍNIMO — IA Trabalhista Robusta
 
+> **Planos (PROD-004, 2026-12-30):** Basic, Pro e Office, conforme
+> `docs/TABELA_COMERCIAL_INICIAL.md`. "Piloto Controlado" é condição
+> promocional (preço e duração a definir), não um plano.
+
 ## Objetivo
 Este documento define a camada mínima comercial e operacional para colocar o **IA Trabalhista Robusta** em mercado de forma controlada, com regras de trial, limites, oferta inicial e onboarding mínimo.
 

@@ -1,16 +1,28 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from math import ceil
 
 from fastapi import HTTPException
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from app.core.plans import PlanType, limits_for
+from app.core.plans import BILLING_CYCLE_DAYS, PlanType, limits_for
 from app.models.case import Case
 from app.models.subscription import Subscription
+from app.models.tenant import Tenant
+from app.models.tenant_member import TenantMember
 from app.models.usage_counter import UsageCounter
+from app.models.user import User
+
+
+NON_OPERATIONAL_STATUSES = ("expired", "canceled")
+
+SUBSCRIPTION_BLOCKED_DETAIL = (
+    "Assinatura vencida ou cancelada. Consulta e exportação seguem disponíveis; "
+    "renove o plano para realizar novas operações."
+)
 
 
 class PlanAction:
@@ -22,7 +34,11 @@ class PlanAction:
 @dataclass(frozen=True)
 class EffectivePlan:
     plan_type: PlanType
-    status: str  # active/trial/canceled (string do banco)
+    status: str  # active/trial (banco) ou expired/canceled (não operacional)
+
+    @property
+    def operational(self) -> bool:
+        return self.status not in NON_OPERATIONAL_STATUSES
 
 
 @dataclass(frozen=True)
@@ -36,38 +52,96 @@ class CaseCapacitySummary:
     remaining_case_records: int
 
 
-def _month_start(dt: datetime | None = None) -> date:
-    d = (dt or datetime.now(timezone.utc)).date()
-    return date(d.year, d.month, 1)
+def _aware(value: datetime | None) -> datetime | None:
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
 
 
-def get_effective_plan(db: Session, tenant_id: int) -> EffectivePlan:
-    now = datetime.now(timezone.utc)
-    sub = (
+def _subscription_for(db: Session, tenant_id: int) -> Subscription | None:
+    return (
         db.query(Subscription)
         .filter(Subscription.tenant_id == tenant_id)
         .one_or_none()
     )
 
+
+def get_effective_plan(db: Session, tenant_id: int) -> EffectivePlan:
+    now = datetime.now(timezone.utc)
+    sub = _subscription_for(db, tenant_id)
+
     if not sub:
         return EffectivePlan(plan_type=PlanType.basic, status="trial")
-
-    exp = sub.expires_at
-    if exp is not None and exp.tzinfo is None:
-        exp = exp.replace(tzinfo=timezone.utc)
-
-    if exp is not None and exp <= now:
-        return EffectivePlan(plan_type=PlanType.basic, status=sub.status)
 
     try:
         pt = PlanType(sub.plan_type)
     except Exception:
         pt = PlanType.basic
 
-    if sub.status == "canceled":
-        return EffectivePlan(plan_type=PlanType.basic, status="canceled")
+    if sub.status == "canceled" or sub.active is False:
+        return EffectivePlan(plan_type=pt, status="canceled")
+
+    exp = _aware(sub.expires_at)
+    if exp is not None and exp <= now:
+        return EffectivePlan(plan_type=pt, status="expired")
 
     return EffectivePlan(plan_type=pt, status=sub.status)
+
+
+def ensure_subscription_operational(db: Session, tenant_id: int) -> None:
+    if not get_effective_plan(db, tenant_id).operational:
+        raise HTTPException(status_code=402, detail=SUBSCRIPTION_BLOCKED_DETAIL)
+
+
+def current_cycle_start(db: Session, tenant_id: int, now: datetime | None = None) -> date:
+    """
+    Início do ciclo vigente, chave de usage_counters (coluna legada `month`).
+
+    A grade de 30 dias é ancorada no vencimento (ou na criação, se não houver
+    vencimento): renovar antecipadamente não zera a cota do ciclo em curso.
+    Sem assinatura, usa o mês-calendário.
+    """
+    now = now or datetime.now(timezone.utc)
+    sub = _subscription_for(db, tenant_id)
+    anchor = _aware(sub.expires_at or sub.created_at) if sub else None
+    if anchor is None:
+        return now.date().replace(day=1)
+
+    cycle = timedelta(days=BILLING_CYCLE_DAYS)
+    if sub.expires_at is not None and anchor <= now:
+        return (anchor - cycle).date()  # vencida: último ciclo pago
+    return (anchor - ceil((anchor - now) / cycle) * cycle).date()
+
+
+def next_expiration(sub: Subscription | None, plan_type: str, paid_at: datetime) -> datetime:
+    """Novo vencimento após pagamento: renovação antecipada preserva os dias restantes."""
+    base = paid_at
+    if sub is not None and sub.status == "active" and sub.active and sub.plan_type == plan_type:
+        current = _aware(sub.expires_at)
+        if current is not None and current > paid_at:
+            base = current
+    return base + timedelta(days=BILLING_CYCLE_DAYS)
+
+
+def count_active_users(db: Session, tenant_id: int) -> int:
+    return (
+        db.query(User.id)
+        .join(TenantMember, TenantMember.user_id == User.id)
+        .filter(TenantMember.tenant_id == tenant_id, User.is_active.is_(True))
+        .count()
+    )
+
+
+def enforce_user_limit(db: Session, tenant_id: int) -> None:
+    """Chamar antes de criar ou reativar um usuário, na mesma transação."""
+    # Serializa inclusões concorrentes do mesmo tenant.
+    db.query(Tenant.id).filter(Tenant.id == tenant_id).with_for_update().one_or_none()
+    limit = limits_for(get_effective_plan(db, tenant_id).plan_type).users_limit
+    if count_active_users(db, tenant_id) >= limit:
+        raise HTTPException(
+            status_code=402,
+            detail=f"Limite de {limit} usuários do plano atingido. Desative um usuário ou faça upgrade.",
+        )
 
 
 def _get_or_create_counter_locked(db: Session, tenant_id: int, month: date) -> UsageCounter:
@@ -145,9 +219,10 @@ def _enforce_case_storage_limits(
 
 
 def enforce_plan_limits(db: Session, tenant_id: int, action: str) -> None:
+    ensure_subscription_operational(db, tenant_id)
     eff = get_effective_plan(db, tenant_id)
     lim = limits_for(eff.plan_type)
-    month = _month_start()
+    month = current_cycle_start(db, tenant_id)
 
     counter = _get_or_create_counter_locked(db, tenant_id, month)
 

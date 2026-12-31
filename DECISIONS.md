@@ -327,6 +327,25 @@ sessão de implantação de governança, ou a um princípio já presente em
   à decisão comercial** (`PROD-002`, item 1): a implementação e a validação do
   LLM permanecem pendentes na tarefa 5.4, e **nenhuma API paga está
   autorizada**. Decisão humana (DICO), 2026-12-29.
+- **PROD-004** — Estrutura comercial oficial dos planos (resolve a 1.3 /
+  `ARCH-002` quanto aos valores). Decisão humana (DICO), 2026-12-30.
+
+  | Plano | Mensalidade | Usuários | Casos ativos | Acervo | Análises de IA por ciclo |
+  |---|---:|---:|---:|---:|---:|
+  | Basic | R$ 247 | 2 | 50 | 200 | 20 |
+  | Pro | R$ 497 | 5 | 200 | 1.000 | 100 |
+  | Office | R$ 1.097 | 10 | 1.000 | 10.000 | 500 |
+
+  Regras: trial de 7 dias nos dois fluxos existentes, sem liberar
+  comercialmente o autoprovisionamento; cadastro comercial assistido; Piloto é
+  condição promocional, sem quarto plano (preço e duração promocionais não
+  definidos); assinatura mensal; após o vencimento, novas operações bloqueadas,
+  com consulta e exportação preservadas; renovação disponível pelo próprio
+  cliente; cota de IA renovada por ciclo da assinatura; desconto anual reservado
+  para decisão futura; a viabilidade econômica das cotas de IA deve ser validada
+  na tarefa 5.4 antes da liberação comercial. Fonte única em código:
+  `backend/app/core/plans.py`. Não autoriza LLM, API paga, cobrança real,
+  deploy, merge ou baixa.
 
 ## E. Decisões jurídicas/processuais aprovadas
 

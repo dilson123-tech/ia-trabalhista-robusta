@@ -1,5 +1,9 @@
 # Checklist de Implantação Piloto — IA Trabalhista Robusta
 
+> **Planos (PROD-004, 2026-12-30):** Basic, Pro e Office, conforme
+> `docs/TABELA_COMERCIAL_INICIAL.md`. "Piloto Controlado" é condição
+> promocional (preço e duração a definir), não um plano.
+
 ## Objetivo
 Este documento define o checklist operacional mínimo para implantação piloto do **IA Trabalhista Robusta**, garantindo que a entrada inicial do cliente aconteça com coerência comercial, validação funcional e baixa fricção operacional.
 

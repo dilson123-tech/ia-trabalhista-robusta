@@ -1,11 +1,19 @@
 export type PlanType = 'basic' | 'pro' | 'office'
-export type PlanStatus = 'trial' | 'active' | 'past_due' | 'canceled'
+export type PlanStatus = 'trial' | 'active' | 'past_due' | 'expired' | 'canceled'
+
+// Preços e limites vêm do backend (usage/summary-v2 → catalog). Aqui só há texto.
+export type PlanCatalogEntry = {
+  type: string
+  price_cents: number
+  users: number
+  active_cases: number
+  case_records: number
+  ai_analyses_per_cycle: number
+}
 
 export type PlanPricing = {
   type: PlanType
   label: string
-  monthlyPrice: number
-  formattedMonthlyPrice: string
   badge: string
   description: string
   recommendedFor: string
@@ -17,8 +25,6 @@ const planCatalog: Record<PlanType, PlanPricing> = {
   basic: {
     type: 'basic',
     label: 'Básico',
-    monthlyPrice: 247,
-    formattedMonthlyPrice: 'R$ 247/mês',
     badge: 'Entrada profissional',
     description: 'Para advogado(a) ou operação enxuta que quer ganhar organização e produtividade sem complexidade extra.',
     recommendedFor: 'Ideal para entrada controlada no produto.',
@@ -28,8 +34,6 @@ const planCatalog: Record<PlanType, PlanPricing> = {
   pro: {
     type: 'pro',
     label: 'Pro',
-    monthlyPrice: 497,
-    formattedMonthlyPrice: 'R$ 497/mês',
     badge: 'Mais escolhido',
     description: 'Para operação recorrente que precisa de mais capacidade, continuidade e uso mais forte da plataforma.',
     recommendedFor: 'Ideal para escritório ou operação que já validou valor e precisa subir de nível.',
@@ -39,8 +43,6 @@ const planCatalog: Record<PlanType, PlanPricing> = {
   office: {
     type: 'office',
     label: 'Escritório',
-    monthlyPrice: 1097,
-    formattedMonthlyPrice: 'R$ 1.097/mês',
     badge: 'Estrutura avançada',
     description: 'Para escritório com uso mais intenso, mais acervo e necessidade de operação jurídica mais estruturada.',
     recommendedFor: 'Ideal para operação com maior volume e rotina consolidada.',
@@ -53,6 +55,7 @@ const planStatusLabelMap: Record<PlanStatus, string> = {
   trial: 'Período de teste',
   active: 'Ativo',
   past_due: 'Pagamento pendente',
+  expired: 'Vencido',
   canceled: 'Cancelado',
 }
 
@@ -74,8 +77,26 @@ export function getPlanLabel(planType: string | undefined | null): string {
 
 export function getPlanStatusLabel(status: string | undefined | null): string {
   if (!status) return 'Status não informado'
-  if (status === 'trial' || status === 'active' || status === 'past_due' || status === 'canceled') {
+  if (status === 'trial' || status === 'active' || status === 'past_due' || status === 'expired' || status === 'canceled') {
     return planStatusLabelMap[status]
   }
   return status
+}
+
+function findEntry(catalog: PlanCatalogEntry[] | undefined, planType: string) {
+  return catalog?.find((entry) => entry.type === planType)
+}
+
+export function formatPlanPrice(catalog: PlanCatalogEntry[] | undefined, planType: string): string {
+  const entry = findEntry(catalog, planType)
+  if (!entry) return 'Preço sob consulta'
+  const value = (entry.price_cents / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })
+  return `R$ ${value}/mês`
+}
+
+export function formatPlanLimits(catalog: PlanCatalogEntry[] | undefined, planType: string): string {
+  const entry = findEntry(catalog, planType)
+  if (!entry) return ''
+  const n = (value: number) => value.toLocaleString('pt-BR')
+  return `${n(entry.users)} usuários · ${n(entry.active_cases)} casos ativos · ${n(entry.case_records)} no acervo · ${n(entry.ai_analyses_per_cycle)} análises de IA por ciclo`
 }

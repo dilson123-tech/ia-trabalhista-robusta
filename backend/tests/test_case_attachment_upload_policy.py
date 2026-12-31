@@ -36,7 +36,7 @@ import uuid
 import warnings
 import zipfile
 import zlib
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import pytest
@@ -1703,7 +1703,7 @@ def _create_tenant_user(db_session, role):
             status="active",
             case_limit=10,
             active=True,
-            expires_at=datetime.now(timezone.utc),
+            expires_at=datetime.now(timezone.utc) + timedelta(days=30),
         )
     )
     user = User(

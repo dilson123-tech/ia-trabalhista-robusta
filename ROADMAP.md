@@ -463,6 +463,20 @@ Subtotal B8: 30 h. Baixado: 0. Saldo: 30 h.
 
 Reserva: 52,00 h, utilizada 0. Progresso da etapa restante: 2,31%.
 
+### O.2.1 Encaminhamentos da 1.3 (sem tarefa nova nem hora adicional)
+
+| Pendência | Tarefa existente |
+|---|---|
+| Viabilidade econômica das cotas de IA | 5.4 |
+| Cobrança recorrente automática e Asaas real | 6.3 |
+| Cenários de trial/inadimplência; conta sem assinatura; usuários acima do limite após troca administrativa de plano | 6.4 |
+| Tela de usuários | 6.2 |
+| Contadores de uso passam a ser por ciclo (efeito no primeiro deploy) | 2.5 |
+| Variáveis `PLAN_*` no ambiente passam a ser ignoradas | 2.2 |
+| Textos do produto e do material comercial | 7.4 |
+
+Preço e duração do Piloto seguem como decisão pendente de DICO.
+
 ### O.3 Critérios obrigatórios de comercialização
 
 - Nenhum dado real de cliente antes de B3, B4, 2.3 e 2.4 concluídos.

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hmac
 import logging
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
@@ -10,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.plans import PlanType, limits_for
+from app.services.plan_enforcement import next_expiration
 from app.core.settings import settings
 from app.core.tenant import clear_tenant_on_session, set_tenant_on_session
 from app.db import session as db_session_module
@@ -151,9 +152,8 @@ async def asaas_webhook(
 
         requested_plan = PlanType(billing.requested_plan_type)
         lim = limits_for(requested_plan)
-        new_expires_at = paid_at + timedelta(days=30)
-
         sub = db.query(Subscription).filter(Subscription.tenant_id == billing.tenant_id).one_or_none()
+        new_expires_at = next_expiration(sub, billing.requested_plan_type, paid_at)
 
         if sub is None:
             sub = Subscription(

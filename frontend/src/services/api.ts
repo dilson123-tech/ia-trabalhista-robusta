@@ -1,3 +1,4 @@
+import type { PlanCatalogEntry } from '../config/pricing'
 const API_URL = (import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8099/api/v1').replace(/\/$/, '')
 
 export class ApiError extends Error {
@@ -129,6 +130,7 @@ export async function getCases(token: string): Promise<CaseItem[]> {
 }
 
 export type UsageSummaryV2Response = {
+  catalog: PlanCatalogEntry[]
   plan: {
     type: string
     status: string
@@ -156,6 +158,7 @@ export type UsageSummaryV2Response = {
 }
 
 type UsageSummaryV2ApiResponse = {
+  catalog?: PlanCatalogEntry[]
   plan?: {
     type?: string
     status?: string
@@ -204,6 +207,7 @@ export async function getUsageSummaryV2(token: string): Promise<UsageSummaryV2Re
   const current = data.current ?? data.used ?? {}
 
   return {
+    catalog: data.catalog ?? [],
     plan: {
       type: data.plan?.type ?? 'basic',
       status: data.plan?.status ?? 'active',
