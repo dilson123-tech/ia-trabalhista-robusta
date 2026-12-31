@@ -10,7 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.plans import PlanType, limits_for
-from app.services.plan_enforcement import next_expiration
+from app.services.plan_enforcement import lock_tenant, next_expiration
 from app.core.settings import settings
 from app.core.tenant import clear_tenant_on_session, set_tenant_on_session
 from app.db import session as db_session_module
@@ -108,6 +108,7 @@ async def asaas_webhook(
             return {"ok": True, "missing_billing_request": billing_id}
 
         set_tenant_on_session(db, tenant_id)
+        lock_tenant(db, tenant_id)
 
         billing = (
             db.query(BillingRequest)

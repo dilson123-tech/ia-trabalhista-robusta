@@ -5,8 +5,8 @@ from app.services.plan_enforcement import (
     current_cycle_start,
     get_case_capacity_summary,
     get_effective_plan,
+    read_usage,
 )
-from app.models.usage_counter import UsageCounter
 from fastapi import Depends
 from app.db.session import get_db
 from app.models import TenantUsageEvent
@@ -41,14 +41,7 @@ def usage_summary_v2(
     eff = get_effective_plan(db, tenant_id)
     lim = limits_for(eff.plan_type)
 
-    row = (
-        db.query(UsageCounter)
-        .filter(UsageCounter.tenant_id == tenant_id, UsageCounter.month == month)
-        .one_or_none()
-    )
-
-    used_cases = int(getattr(row, "cases_created", 0) or 0)
-    used_ai = int(getattr(row, "ai_analyses_generated", 0) or 0)
+    used_cases, used_ai = read_usage(db, tenant_id)
 
     remaining_cases = max(lim.cases_per_month - used_cases, 0)
     remaining_ai = max(lim.ai_analyses_per_month - used_ai, 0)

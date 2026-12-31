@@ -30,7 +30,10 @@ from app.services.plan_enforcement import (
     count_active_users,
     current_cycle_start,
     get_effective_plan,
+    keep_usage_after_date_change,
+    lock_tenant,
     next_expiration,
+    read_usage,
 )
 from app.services.payment_checkout import PaymentCheckoutError, create_checkout_session
 
@@ -406,6 +409,7 @@ def admin_mark_billing_request_paid(
     try:
         tid = _billing_request_tenant_id(admin_db, billing_request_id)
         set_tenant_on_session(db, tid)
+        lock_tenant(db, tid)
         billing = (
             db.query(BillingRequest)
             .filter(BillingRequest.id == billing_request_id)
@@ -835,11 +839,24 @@ def upsert_subscription(
         if exp is not None and exp.tzinfo is None:
             exp = exp.replace(tzinfo=timezone.utc)
 
+        if payload.status == "trial" and exp is None:
+            raise HTTPException(status_code=422, detail="trial exige expires_at definido.")
+
+        lock_tenant(db, tenant_id)
         sub = (
             db.query(Subscription)
             .filter(Subscription.tenant_id == tenant_id)
             .one_or_none()
         )
+
+        # ciclo ainda em curso: o consumo não pode zerar por mudança de data
+        in_progress = sub is not None and (
+            sub.expires_at is None
+            or sub.expires_at.replace(tzinfo=sub.expires_at.tzinfo or timezone.utc) > datetime.now(timezone.utc)
+        )
+        if in_progress:
+            previous_key = current_cycle_start(db, tenant_id)
+            previous_usage = read_usage(db, tenant_id)
 
         lim = limits_for(pt)
 
@@ -859,6 +876,9 @@ def upsert_subscription(
             sub.case_limit = lim.cases_per_month
             sub.active = payload.status in ("trial", "active")
             sub.expires_at = exp
+
+        if in_progress:
+            keep_usage_after_date_change(db, tenant_id, previous_key, previous_usage)
 
         db.commit()
         db.refresh(sub)
@@ -996,14 +1016,7 @@ def admin_usage_summary(
         eff = get_effective_plan(db, tenant_id)
         lim = limits_for(eff.plan_type)
 
-        row = (
-            db.query(UsageCounter)
-            .filter(UsageCounter.tenant_id == tenant_id, UsageCounter.month == month)
-            .one_or_none()
-        )
-
-        used_cases = int(getattr(row, "cases_created", 0) or 0)
-        used_ai = int(getattr(row, "ai_analyses_generated", 0) or 0)
+        used_cases, used_ai = read_usage(db, tenant_id)
 
         remaining_cases = max(lim.cases_per_month - used_cases, 0)
         remaining_ai = max(lim.ai_analyses_per_month - used_ai, 0)
@@ -1050,14 +1063,16 @@ def admin_usage_export(
         eff = get_effective_plan(db, tenant_id)
         lim = limits_for(eff.plan_type)
 
-        row = (
-            db.query(UsageCounter)
-            .filter(UsageCounter.tenant_id == tenant_id, UsageCounter.month == m)
-            .one_or_none()
-        )
-
-        used_cases = int(getattr(row, "cases_created", 0) or 0)
-        used_ai = int(getattr(row, "ai_analyses_generated", 0) or 0)
+        if month is None:
+            used_cases, used_ai = read_usage(db, tenant_id)
+        else:  # histórico: exatamente a linha pedida
+            row = (
+                db.query(UsageCounter)
+                .filter(UsageCounter.tenant_id == tenant_id, UsageCounter.month == m)
+                .one_or_none()
+            )
+            used_cases = int(getattr(row, "cases_created", 0) or 0)
+            used_ai = int(getattr(row, "ai_analyses_generated", 0) or 0)
 
         remaining_cases = max(lim.cases_per_month - used_cases, 0)
         remaining_ai = max(lim.ai_analyses_per_month - used_ai, 0)
@@ -1268,14 +1283,7 @@ def admin_tenant_usage_full(
         lim = limits_for(eff.plan_type)
 
         month = current_cycle_start(db, tenant_id)
-        row = (
-            db.query(UsageCounter)
-            .filter(UsageCounter.tenant_id == tenant_id, UsageCounter.month == month)
-            .one_or_none()
-        )
-
-        used_cases = int(getattr(row, "cases_created", 0) or 0)
-        used_ai = int(getattr(row, "ai_analyses_generated", 0) or 0)
+        used_cases, used_ai = read_usage(db, tenant_id)
 
         remaining_cases = max(lim.cases_per_month - used_cases, 0)
         remaining_ai = max(lim.ai_analyses_per_month - used_ai, 0)

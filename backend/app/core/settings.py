@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     CASE_ATTACHMENT_STORAGE_DIR: str = str(ROOT_DIR / "backend" / "storage" / "case_attachments")
 
     # Limites comerciais vivem em app/core/plans.py. Estes campos só valem com
-    # PLAN_LIMITS_TEST_OVERRIDE=true (scripts de contrato/CI).
+    # PLAN_LIMITS_TEST_OVERRIDE=true e APP_ENV=test, fora da Railway.
     PLAN_LIMITS_TEST_OVERRIDE: bool = False
 
     PLAN_BASIC_ACTIVE_CASES_LIMIT: int | None = Field(None, validation_alias=AliasChoices("PLAN_BASIC_ACTIVE_CASES_LIMIT", "PLAN_BASIC_CASES_PER_MONTH"))

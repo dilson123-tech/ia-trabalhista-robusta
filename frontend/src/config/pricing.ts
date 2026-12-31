@@ -1,5 +1,5 @@
 export type PlanType = 'basic' | 'pro' | 'office'
-export type PlanStatus = 'trial' | 'active' | 'past_due' | 'expired' | 'canceled'
+export type PlanStatus = 'trial' | 'active' | 'past_due' | 'expired' | 'canceled' | 'missing'
 
 // Preços e limites vêm do backend (usage/summary-v2 → catalog). Aqui só há texto.
 export type PlanCatalogEntry = {
@@ -57,6 +57,7 @@ const planStatusLabelMap: Record<PlanStatus, string> = {
   past_due: 'Pagamento pendente',
   expired: 'Vencido',
   canceled: 'Cancelado',
+  missing: 'Sem assinatura',
 }
 
 export function getPlanPricing(planType: string | undefined | null): PlanPricing | null {
@@ -77,7 +78,7 @@ export function getPlanLabel(planType: string | undefined | null): string {
 
 export function getPlanStatusLabel(status: string | undefined | null): string {
   if (!status) return 'Status não informado'
-  if (status === 'trial' || status === 'active' || status === 'past_due' || status === 'expired' || status === 'canceled') {
+  if (status === 'trial' || status === 'active' || status === 'past_due' || status === 'expired' || status === 'canceled' || status === 'missing') {
     return planStatusLabelMap[status]
   }
   return status

@@ -347,6 +347,12 @@ sessão de implantação de governança, ou a um princípio já presente em
   `backend/app/core/plans.py`. Não autoriza LLM, API paga, cobrança real,
   deploy, merge ou baixa.
 
+  **Disposições complementares (coordenação, correção B01-T03-R01,
+  2026-12-30):** assinatura ausente e trial sem expiração são tratados como não
+  operacionais (fail-closed); cancelamento recebe o mesmo tratamento do
+  vencimento; contratação, alteração e renovação são restritas ao administrador
+  do próprio tenant; não há taxa adicional de onboarding nesta oferta inicial.
+
 ## E. Decisões jurídicas/processuais aprovadas
 
 - **LEG-001** — Revisão e decisão profissional do advogado responsável são

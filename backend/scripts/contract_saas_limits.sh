@@ -14,7 +14,7 @@ REPO_DIR="$(cd "${BACKEND_DIR}/.." && pwd)"
 LOG="/tmp/ia_trabalhista_contract_${RUN_ID}.log"
 
 reset_usage_counters() {
-  # Determinismo: limpa usage_counters do tenant 1 no mês atual.
+  # Determinismo: limpa usage_counters do tenant 1 e garante assinatura válida.
   # - Local dev: tenta docker exec no container ia_trabalhista_db
   # - CI: usa psql se disponível
   if [ "${SKIP_DB_RESET:-0}" = "1" ]; then
@@ -22,7 +22,7 @@ reset_usage_counters() {
     return 0
   fi
 
-  echo "[contract] resetting usage_counters for tenant 1 (current month)..."
+  echo "[contract] resetting usage_counters for tenant 1..."
 
 SQL_ENSURE_TENANT_1=$(cat <<'SQL'
 DO $$
@@ -96,13 +96,19 @@ BEGIN
 
     EXECUTE format('INSERT INTO tenants (%s) VALUES (%s)', cols, vals);
   END IF;
+
+  -- Sem assinatura válida o backend bloqueia escritas (fail-closed).
+  INSERT INTO subscriptions (tenant_id, plan_type, status, case_limit, active, expires_at)
+  VALUES (1, 'basic', 'active', 2, true, now() + interval '30 days')
+  ON CONFLICT (tenant_id) DO UPDATE
+    SET plan_type = 'basic', status = 'active', active = true, expires_at = now() + interval '30 days';
 END $$;
 SQL
 )
 
   if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' | grep -Eq '^ia_trabalhista_db$'; then
     docker exec -i ia_trabalhista_db psql -U ia_app_runtime -d ia_trabalhista -v ON_ERROR_STOP=1 -c "$SQL_ENSURE_TENANT_1" >/dev/null
-    docker exec -i ia_trabalhista_db psql -U ia_app_runtime -d ia_trabalhista -v ON_ERROR_STOP=1 -c "SELECT set_config('app.tenant_id','1',false); DELETE FROM usage_counters WHERE tenant_id=1 AND month = date_trunc('month', now())::date;" >/dev/null
+    docker exec -i ia_trabalhista_db psql -U ia_app_runtime -d ia_trabalhista -v ON_ERROR_STOP=1 -c "SELECT set_config('app.tenant_id','1',false); DELETE FROM usage_counters WHERE tenant_id=1;" >/dev/null
     return 0
   fi
 
@@ -112,10 +118,10 @@ SQL
       # SQLAlchemy URL -> psql precisa de libpq URL. Se já for postgres://, ok. Se for postgresql+psycopg2://, converte.
       PSQL_URL="${DATABASE_URL/postgresql+psycopg2:\/\//postgresql:\/\/}"
       psql "${PSQL_URL}" -v ON_ERROR_STOP=1 -c "$SQL_ENSURE_TENANT_1" >/dev/null
-      psql "${PSQL_URL}" -v ON_ERROR_STOP=1 -c "SELECT set_config('app.tenant_id','1',false); DELETE FROM usage_counters WHERE tenant_id=1 AND month = date_trunc('month', now())::date;" >/dev/null
+      psql "${PSQL_URL}" -v ON_ERROR_STOP=1 -c "SELECT set_config('app.tenant_id','1',false); DELETE FROM usage_counters WHERE tenant_id=1;" >/dev/null
     else
       psql "postgresql://ia_trab_user:ia_trab_pass@localhost:5432/ia_trab" -v ON_ERROR_STOP=1 -c "$SQL_ENSURE_TENANT_1" >/dev/null
-      psql "postgresql://ia_trab_user:ia_trab_pass@localhost:5432/ia_trab" -v ON_ERROR_STOP=1 -c "SELECT set_config('app.tenant_id','1',false); DELETE FROM usage_counters WHERE tenant_id=1 AND month = date_trunc('month', now())::date;" >/dev/null
+      psql "postgresql://ia_trab_user:ia_trab_pass@localhost:5432/ia_trab" -v ON_ERROR_STOP=1 -c "SELECT set_config('app.tenant_id','1',false); DELETE FROM usage_counters WHERE tenant_id=1;" >/dev/null
     fi
     return 0
   fi
@@ -148,6 +154,7 @@ source .venv/bin/activate
 cd "${BACKEND_DIR}"
 
 AUTH_ENABLED=false \
+APP_ENV=test \
 PLAN_LIMITS_TEST_OVERRIDE=true \
 PLAN_BASIC_CASES_PER_MONTH=2 \
 PLAN_BASIC_AI_ANALYSES_PER_MONTH=1 \

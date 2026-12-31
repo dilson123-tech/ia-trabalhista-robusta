@@ -145,7 +145,7 @@ Se, em algum momento, a tabela comercial divergir dos limites técnicos implemen
 
 - mensalidade, sem recorrência automática nesta versão;
 - desconto anual: reservado para decisão futura, não ofertar;
-- taxas de onboarding: não integram a estrutura aprovada, não cobrar.
+- não há taxa adicional de onboarding nesta oferta inicial.
 
 ---
 

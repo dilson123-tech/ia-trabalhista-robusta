@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import enum
+import os
 from dataclasses import dataclass, replace
 
 from app.core.settings import settings
@@ -45,10 +46,19 @@ _APPROVED: dict[PlanType, PlanLimits] = {
 }
 
 
+def _test_overrides_allowed() -> bool:
+    # Três condições cumulativas; nunca na Railway, qualquer que seja o APP_ENV.
+    return (
+        settings.PLAN_LIMITS_TEST_OVERRIDE
+        and settings.APP_ENV.strip().lower() == "test"
+        and not any(name.upper().startswith("RAILWAY_") for name in os.environ)
+    )
+
+
 def _with_test_overrides(plan: PlanType, limits: PlanLimits) -> PlanLimits:
-    # Somente scripts de contrato/CI: sem a flag explícita, o ambiente não
+    # Somente scripts de contrato/CI: fora do ambiente de teste, o ambiente não
     # altera o contrato comercial.
-    if not settings.PLAN_LIMITS_TEST_OVERRIDE:
+    if not _test_overrides_allowed():
         return limits
     prefix = f"PLAN_{plan.value.upper()}_"
     changes = {

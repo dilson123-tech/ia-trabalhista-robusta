@@ -769,3 +769,13 @@ Horas humanas nao medidas. Estimativas globais e orcamento nao alterados.
 - Decisão `PROD-004` implementada na branch `feat/b01-t03-planos-comerciais`,
   sem merge. Saldo inalterado: 169,25 h; reserva 52,00 h intacta.
 - Encaminhamentos: `ROADMAP.md`, Seção O.2.1. Production não validada.
+
+## R. Checkpoint 2026-12-30 — Correção B01-T03-R01
+
+- Parecer independente sobre `1260f9c`: reprovado. Correções R01-01 a R01-06
+  no PR #332, sem merge; aguardam novo parecer. Sem baixa; saldo 169,25 h.
+- Transição de contadores: o contador do mês corrente segue no ciclo vigente.
+  Consumo do mês anterior dentro do ciclo não é reconstituível pelos contadores
+  agregados.
+- Antes de qualquer deploy (tarefa 2.5): levantar tenants sem assinatura, que
+  passarão a ficar somente em consulta.

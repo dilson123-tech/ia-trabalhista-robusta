@@ -177,7 +177,12 @@ function App() {
         setPlanActionNotice(`Checkout criado para o plano ${planLabel}, mas o link não foi retornado.`)
       }
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Erro ao iniciar pagamento do plano.'
+      const message =
+        err instanceof ApiError && err.status === 403
+          ? 'Somente o administrador do escritório pode contratar, alterar ou renovar o plano.'
+          : err instanceof ApiError
+            ? err.message
+            : 'Erro ao iniciar pagamento do plano.'
       setPlanActionNotice(message)
     }
   }
@@ -1983,7 +1988,7 @@ function App() {
                         {formatPlanLimits(usageSummary?.catalog, usagePlanType)}
                       </p>
 
-                      {(usagePlanStatus === 'expired' || usagePlanStatus === 'canceled') && (
+                      {['expired', 'canceled', 'missing'].includes(usagePlanStatus) && (
                         <p role="alert" style={{ margin: '12px 0 0', fontWeight: 700 }}>
                           Novas operações estão bloqueadas. Consulta e exportação continuam disponíveis; renove o plano para voltar a operar.
                         </p>

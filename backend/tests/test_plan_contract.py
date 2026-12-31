@@ -1,5 +1,6 @@
 """Contrato comercial dos planos (DECISIONS.md, PROD-004 / ARCH-002)."""
 
+import os
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -94,6 +95,9 @@ def test_environment_cannot_change_contract_without_test_flag(monkeypatch):
     assert plans._with_test_overrides(PlanType.basic, approved) == approved
 
     monkeypatch.setattr(settings, "PLAN_LIMITS_TEST_OVERRIDE", True)
+    monkeypatch.setattr(settings, "APP_ENV", "test")
+    for name in [n for n in os.environ if n.upper().startswith("RAILWAY_")]:
+        monkeypatch.delenv(name)
     assert plans._with_test_overrides(PlanType.basic, approved).active_cases_limit == 9999
 
 

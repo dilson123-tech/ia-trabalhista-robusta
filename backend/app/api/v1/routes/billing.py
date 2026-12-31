@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.core.security import require_auth
+from app.core.security import require_role
 from app.db.session import get_admin_db, get_db
 from app.api.v1.routes.admin import (
     BillingRequestCreateIn,
@@ -25,7 +25,7 @@ class PlanChangeIn(BaseModel):
 @router.post("/plan-change")
 def create_plan_change_checkout(
     payload: PlanChangeIn,
-    claims=Depends(require_auth),
+    claims=Depends(require_role("admin")),
     db: Session = Depends(get_db),
     admin_db: Session = Depends(get_admin_db),
 ):
