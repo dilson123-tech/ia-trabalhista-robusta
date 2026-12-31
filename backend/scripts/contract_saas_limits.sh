@@ -183,6 +183,9 @@ if [ "${ok}" -ne 1 ]; then
   exit 1
 fi
 
+# assinatura válida para o tenant 1 e contadores zerados
+reset_usage_counters
+
 mk_payload() {
   local n="$1"
   cat <<JSON
