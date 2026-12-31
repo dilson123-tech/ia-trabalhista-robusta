@@ -370,7 +370,7 @@ Subtotal B1: 9,75 h. Baixado: 4 h. Saldo: 5,75 h.
 | 2.2 | Pendências do Railway e Canary | 0,5 | 0,25 | 0 | 2 | 2,75 | 2.1 | cada item com destino decidido | 2,75 |
 | 2.3 | Backup e restauração | 1,5 | 0,5 | 0,25 | 2 | 4,25 | 2.1 | restauração comprovada | 4,25 |
 | 2.4 | Persistência de anexos | 1,5 | 0,5 | 0,25 | 1 | 3,25 | 2.1 | arquivo sobrevive a novo deploy | 3,25 |
-| 2.5 | Backend, migrações e RLS, só dados sintéticos | 3 | 1 | 0,5 | 2 | 6,5 | 2.2, 2.3, 3.1, 3.2 | saúde e isolamento comprovados | 6,5 |
+| 2.5 | Backend, migrações e RLS, só dados sintéticos | 3 | 1 | 0,5 | 2 | 6,5 | 2.2, 2.3, 3.1, 3.2 | saúde e isolamento comprovados; barreira de `docs/BARREIRA_DEPLOY_2_5.md` cumprida antes de qualquer deploy | 6,5 |
 | 2.6 | Frontend, CORS e domínio restritos | 1,5 | 0,5 | 0,25 | 1,5 | 3,75 | 2.5 | login de ponta a ponta | 3,75 |
 | 2.7 | Smoke e monitoramento | 2 | 0,5 | 0,25 | 1 | 3,75 | 2.6 | alerta testado | 3,75 |
 
@@ -462,6 +462,25 @@ Subtotal B8: 30 h. Baixado: 0. Saldo: 30 h.
 | **Total** | **42** | 74,25 | 22,75 | 11,5 | 64,75 | **173,25** | **4** | **169,25** |
 
 Reserva: 52,00 h, utilizada 0. Progresso da etapa restante: 2,31%.
+
+### O.2.1 Encaminhamentos da 1.3 (sem tarefa nova nem hora adicional)
+
+| Pendência | Tarefa existente |
+|---|---|
+| Viabilidade econômica das cotas de IA | 5.4 |
+| Cobrança recorrente automática e Asaas real | 6.3 |
+| Cenários de trial/inadimplência; conta sem assinatura; usuários acima do limite após troca administrativa de plano | 6.4 |
+| Tela de usuários | 6.2 |
+| Contadores de uso passam a ser por ciclo (efeito no primeiro deploy) | 2.5 |
+| Variáveis `PLAN_*` no ambiente passam a ser ignoradas | 2.2 |
+| Textos do produto e do material comercial | 7.4 |
+
+**Barreira obrigatória da 2.5:** nenhum deploy do código de `PROD-004` antes de
+cumpridas as condições de `docs/BARREIRA_DEPLOY_2_5.md` (tenants sem assinatura,
+contadores afetados, consumo não reconstituível e reinício de cotas). Sem tarefa
+nova nem hora adicional.
+
+Preço e duração do Piloto seguem como decisão pendente de DICO.
 
 ### O.3 Critérios obrigatórios de comercialização
 

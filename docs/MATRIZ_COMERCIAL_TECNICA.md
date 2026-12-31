@@ -1,5 +1,9 @@
 # Matriz Comercial x Técnica — IA Trabalhista Robusta
 
+> **Planos (PROD-004, 2026-12-30):** Basic, Pro e Office, conforme
+> `docs/TABELA_COMERCIAL_INICIAL.md`. "Piloto Controlado" é condição
+> promocional (preço e duração a definir), não um plano.
+
 ## Objetivo
 Este documento amarra a realidade técnica atual do produto com a comunicação comercial oficial, para evitar promessa acima da maturidade real e orientar entrada comercial controlada.
 

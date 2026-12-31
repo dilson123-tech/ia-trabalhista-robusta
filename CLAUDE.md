@@ -9,9 +9,8 @@ compatível com os demais documentos de governança. Ele **não substitui**
 `ROADMAP.md`, `ARCHITECTURE.md`, `DECISIONS.md` ou `NEXT_STEP.md` — aponta
 para eles.
 
-A nomenclatura oficial do produto permanece decisão humana pendente
-(`P-001` em `DECISIONS.md`); este arquivo é deliberadamente neutro quanto a
-esse ponto.
+O nome comercial definitivo do produto é **IA Trabalhista Robusta** (`PROD-003`
+em `DECISIONS.md`).
 
 ## B. Autoridade e precedência
 

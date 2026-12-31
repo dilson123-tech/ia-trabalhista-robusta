@@ -1,0 +1,35 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.0.2, pluggy-1.6.0 -- <venv>/bin/python
+rootdir: <tmp>/green/backend
+configfile: pytest.ini
+plugins: asyncio-1.3.0, anyio-4.12.1
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 25 items
+
+tests/test_plan_contract_r01.py::test_no_valid_subscription_is_fail_closed[missing] PASSED [  4%]
+tests/test_plan_contract_r01.py::test_no_valid_subscription_is_fail_closed[trial_without_expiry] PASSED [  8%]
+tests/test_plan_contract_r01.py::test_admin_cannot_register_trial_without_expiry PASSED [ 12%]
+tests/test_plan_contract_r01.py::test_checkout_refused_to_non_admin[advogado] PASSED [ 16%]
+tests/test_plan_contract_r01.py::test_checkout_refused_to_non_admin[estagiario] PASSED [ 20%]
+tests/test_plan_contract_r01.py::test_checkout_refused_to_non_admin[leitura] PASSED [ 24%]
+tests/test_plan_contract_r01.py::test_checkout_only_for_own_tenant PASSED [ 28%]
+tests/test_plan_contract_r01.py::test_calendar_month_usage_carries_into_current_cycle_once PASSED [ 32%]
+tests/test_plan_contract_r01.py::test_usage_from_before_the_cycle_is_not_charged_again PASSED [ 36%]
+tests/test_plan_contract_r01.py::test_changing_expiry_by_admin_does_not_reset_usage PASSED [ 40%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra0-50] PASSED [ 44%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra1-50] PASSED [ 48%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra2-50] PASSED [ 52%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra3-50] PASSED [ 56%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra4-50] PASSED [ 60%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra5-50] PASSED [ 64%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra6-9999] PASSED [ 68%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_user_creation_respects_limit PASSED [ 72%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_analyses_respect_quota[None] PASSED [ 76%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_analyses_respect_quota[19] PASSED [ 80%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_renewals[mark_paid-False-80] PASSED [ 84%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_renewals[webhook-False-80] PASSED [ 88%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_renewals[mark_paid-True-50] PASSED [ 92%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_renewals[webhook-True-50] PASSED [ 96%]
+tests/test_plan_contract_r01.py::test_pg_tenant_isolation_of_limits_usage_and_billing PASSED [100%]
+
+============================= 25 passed in 26.56s ==============================

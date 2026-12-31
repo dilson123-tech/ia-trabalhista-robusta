@@ -1,6 +1,6 @@
 # Matriz de Cobertura Jurídica V1
 
-## Plataforma Jurídica Pro
+## IA Trabalhista Robusta
 
 **Fase oficial:** Matriz de Cobertura Jurídica
 **Base técnica:** estado posterior à `v0.2.34-editor-all-blocks-consumer-universal-action-scope-router-v1`
@@ -10,7 +10,7 @@
 
 ## 1. Finalidade
 
-Este documento passa a ser o mapa oficial de cobertura jurídica da Plataforma Jurídica Pro.
+Este documento passa a ser o mapa oficial de cobertura jurídica da IA Trabalhista Robusta.
 
 Sua função é registrar, de forma verificável:
 
@@ -29,7 +29,7 @@ Ela mede se existe cobertura jurídica específica, prudente, coerente e protegi
 
 ## 2. Natureza permanente do produto
 
-A Plataforma Jurídica Pro não é um gerador automático de petições.
+A IA Trabalhista Robusta não é um gerador automático de petições.
 
 Ela é um assistente jurídico profissional destinado à produção de minutas preliminares:
 
@@ -702,7 +702,7 @@ A cada nova tag jurídica:
 
 ## 15. Diretriz final
 
-O objetivo da Plataforma Jurídica Pro não é produzir o maior texto possível.
+O objetivo da IA Trabalhista Robusta não é produzir o maior texto possível.
 
 O objetivo é produzir a melhor primeira minuta possível, com:
 

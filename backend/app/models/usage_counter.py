@@ -12,7 +12,7 @@ class UsageCounter(Base):
 
     tenant_id = Column(Integer, ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
 
-    # Armazenar como DATE (sempre o 1º dia do mês). Ex: 2026-02-01
+    # Início do ciclo da assinatura (nome legado). Sem assinatura: 1º dia do mês.
     month = Column(Date, nullable=False)
 
     cases_created = Column(Integer, nullable=False, server_default="0")

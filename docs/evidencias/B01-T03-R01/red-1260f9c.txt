@@ -1,0 +1,615 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.0.2, pluggy-1.6.0 -- <venv>/bin/python
+rootdir: <tmp>/red/backend
+configfile: pytest.ini
+plugins: asyncio-1.3.0, anyio-4.12.1
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 25 items
+
+tests/test_plan_contract_r01.py::test_no_valid_subscription_is_fail_closed[missing] FAILED [  4%]
+tests/test_plan_contract_r01.py::test_no_valid_subscription_is_fail_closed[trial_without_expiry] FAILED [  8%]
+tests/test_plan_contract_r01.py::test_admin_cannot_register_trial_without_expiry FAILED [ 12%]
+tests/test_plan_contract_r01.py::test_checkout_refused_to_non_admin[advogado] FAILED [ 16%]
+tests/test_plan_contract_r01.py::test_checkout_refused_to_non_admin[estagiario] FAILED [ 20%]
+tests/test_plan_contract_r01.py::test_checkout_refused_to_non_admin[leitura] FAILED [ 24%]
+tests/test_plan_contract_r01.py::test_checkout_only_for_own_tenant PASSED [ 28%]
+tests/test_plan_contract_r01.py::test_calendar_month_usage_carries_into_current_cycle_once FAILED [ 32%]
+tests/test_plan_contract_r01.py::test_usage_from_before_the_cycle_is_not_charged_again PASSED [ 36%]
+tests/test_plan_contract_r01.py::test_changing_expiry_by_admin_does_not_reset_usage FAILED [ 40%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra0-50] FAILED [ 44%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra1-50] FAILED [ 48%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra2-50] FAILED [ 52%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra3-50] FAILED [ 56%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra4-50] FAILED [ 60%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra5-50] FAILED [ 64%]
+tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra6-9999] PASSED [ 68%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_user_creation_respects_limit PASSED [ 72%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_analyses_respect_quota[None] FAILED [ 76%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_analyses_respect_quota[19] FAILED [ 80%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_renewals[mark_paid-False-80] FAILED [ 84%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_renewals[webhook-False-80] FAILED [ 88%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_renewals[mark_paid-True-50] PASSED [ 92%]
+tests/test_plan_contract_r01.py::test_pg_concurrent_renewals[webhook-True-50] PASSED [ 96%]
+tests/test_plan_contract_r01.py::test_pg_tenant_isolation_of_limits_usage_and_billing PASSED [100%]
+
+=================================== FAILURES ===================================
+______________ test_no_valid_subscription_is_fail_closed[missing] ______________
+tests/test_plan_contract_r01.py:79: in test_no_valid_subscription_is_fail_closed
+    assert _new_case(client, headers, "S-3").status_code == 402
+E   AssertionError: assert 200 == 402
+E    +  where 200 = <Response [200 OK]>.status_code
+E    +    where <Response [200 OK]> = _new_case(<starlette.testclient.TestClient object at 0x75502283fad0>, {'Authorization': 'Bearer <jwt-de-teste>'}, 'S-3')
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:22,669 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+2026-12-31 01:05:22,685 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+2026-12-31 01:05:22,706 INFO httpx request_id=- HTTP Request: GET http://testserver/api/v1/cases/1/analysis "HTTP/1.1 200 OK"
+2026-12-31 01:05:22,727 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/cases/1/analysis "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+_______ test_no_valid_subscription_is_fail_closed[trial_without_expiry] ________
+tests/test_plan_contract_r01.py:79: in test_no_valid_subscription_is_fail_closed
+    assert _new_case(client, headers, "S-3").status_code == 402
+E   AssertionError: assert 200 == 402
+E    +  where 200 = <Response [200 OK]>.status_code
+E    +    where <Response [200 OK]> = _new_case(<starlette.testclient.TestClient object at 0x7550225fcc20>, {'Authorization': 'Bearer <jwt-de-teste>'}, 'S-3')
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:22,985 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+2026-12-31 01:05:23,012 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+2026-12-31 01:05:23,029 INFO httpx request_id=- HTTP Request: GET http://testserver/api/v1/cases/1/analysis "HTTP/1.1 200 OK"
+2026-12-31 01:05:23,048 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/cases/1/analysis "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+_______________ test_admin_cannot_register_trial_without_expiry ________________
+tests/test_plan_contract_r01.py:91: in test_admin_cannot_register_trial_without_expiry
+    assert r.status_code == 422, r.text
+E   AssertionError: {"tenant_id":1,"subscription":{"plan_type":"basic","status":"trial","expires_at":null}}
+E   assert 200 == 422
+E    +  where 200 = <Response [200 OK]>.status_code
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:23,161 INFO admin_audit request_id=- admin_audit actor=None tenant_id=1 method=POST path=/api/v1/admin/tenants/1/subscription status=200 duration_ms=10 request_id=None
+2026-12-31 01:05:23,162 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/admin/tenants/1/subscription "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     admin_audit:main.py:73 admin_audit actor=None tenant_id=1 method=POST path=/api/v1/admin/tenants/1/subscription status=200 duration_ms=10 request_id=None
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/admin/tenants/1/subscription "HTTP/1.1 200 OK"
+_________________ test_checkout_refused_to_non_admin[advogado] _________________
+tests/test_plan_contract_r01.py:102: in test_checkout_refused_to_non_admin
+    assert r.status_code == 403, r.text
+E   AssertionError: {"billing_request":{"id":1,"tenant_id":1,"status":"checkout_pending","current_plan_type":"pro","requested_plan_type":"pro","payment_method":"pix","payment_provider":"asaas","provider_reference":"fake-1","amount_cents":49700,"currency":"BRL","checkout_url":"https://example.test/pay","expires_at":"2026-12-31T04:35:23.307492"},"checkout":{"provider":"asaas","provider_reference":"fake-1","checkout_url":"https://example.test/pay","expires_at":null,"raw_payload":{}},"next_step":"Conectar provider real de PIX/cartão e depois webhook para confirmação automática."}
+E   assert 200 == 403
+E    +  where 200 = <Response [200 OK]>.status_code
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:23,324 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/billing/plan-change "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/billing/plan-change "HTTP/1.1 200 OK"
+________________ test_checkout_refused_to_non_admin[estagiario] ________________
+tests/test_plan_contract_r01.py:102: in test_checkout_refused_to_non_admin
+    assert r.status_code == 403, r.text
+E   AssertionError: {"billing_request":{"id":1,"tenant_id":1,"status":"checkout_pending","current_plan_type":"pro","requested_plan_type":"pro","payment_method":"pix","payment_provider":"asaas","provider_reference":"fake-1","amount_cents":49700,"currency":"BRL","checkout_url":"https://example.test/pay","expires_at":"2026-12-31T04:35:23.448644"},"checkout":{"provider":"asaas","provider_reference":"fake-1","checkout_url":"https://example.test/pay","expires_at":null,"raw_payload":{}},"next_step":"Conectar provider real de PIX/cartão e depois webhook para confirmação automática."}
+E   assert 200 == 403
+E    +  where 200 = <Response [200 OK]>.status_code
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:23,455 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/billing/plan-change "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/billing/plan-change "HTTP/1.1 200 OK"
+_________________ test_checkout_refused_to_non_admin[leitura] __________________
+tests/test_plan_contract_r01.py:102: in test_checkout_refused_to_non_admin
+    assert r.status_code == 403, r.text
+E   AssertionError: {"billing_request":{"id":1,"tenant_id":1,"status":"checkout_pending","current_plan_type":"pro","requested_plan_type":"pro","payment_method":"pix","payment_provider":"asaas","provider_reference":"fake-1","amount_cents":49700,"currency":"BRL","checkout_url":"https://example.test/pay","expires_at":"2026-12-31T04:35:23.573847"},"checkout":{"provider":"asaas","provider_reference":"fake-1","checkout_url":"https://example.test/pay","expires_at":null,"raw_payload":{}},"next_step":"Conectar provider real de PIX/cartão e depois webhook para confirmação automática."}
+E   assert 200 == 403
+E    +  where 200 = <Response [200 OK]>.status_code
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:23,579 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/billing/plan-change "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/billing/plan-change "HTTP/1.1 200 OK"
+__________ test_calendar_month_usage_carries_into_current_cycle_once ___________
+tests/test_plan_contract_r01.py:136: in test_calendar_month_usage_carries_into_current_cycle_once
+    assert before_first_write["used"]["ai_analyses_generated"] == 19
+E   assert 0 == 19
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:23,842 INFO httpx request_id=- HTTP Request: GET http://testserver/api/v1/usage/summary-v2 "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/usage/summary-v2 "HTTP/1.1 200 OK"
+______________ test_changing_expiry_by_admin_does_not_reset_usage ______________
+tests/test_plan_contract_r01.py:166: in test_changing_expiry_by_admin_does_not_reset_usage
+    assert _summary(client, headers)["used"]["ai_analyses_generated"] == 1
+E   assert 0 == 1
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:24,077 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+2026-12-31 01:05:24,090 INFO httpx request_id=- HTTP Request: GET http://testserver/api/v1/cases/1/analysis "HTTP/1.1 200 OK"
+2026-12-31 01:05:24,097 INFO admin_audit request_id=- admin_audit actor=None tenant_id=1 method=POST path=/api/v1/admin/tenants/1/subscription status=200 duration_ms=5 request_id=None
+2026-12-31 01:05:24,098 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/admin/tenants/1/subscription "HTTP/1.1 200 OK"
+2026-12-31 01:05:24,111 INFO httpx request_id=- HTTP Request: GET http://testserver/api/v1/usage/summary-v2 "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/cases "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/cases/1/analysis "HTTP/1.1 200 OK"
+INFO     admin_audit:main.py:73 admin_audit actor=None tenant_id=1 method=POST path=/api/v1/admin/tenants/1/subscription status=200 duration_ms=5 request_id=None
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/admin/tenants/1/subscription "HTTP/1.1 200 OK"
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/usage/summary-v2 "HTTP/1.1 200 OK"
+__________ test_override_only_applies_in_test_environment[extra0-50] ___________
+tests/test_plan_contract_r01.py:199: in test_override_only_applies_in_test_environment
+    assert json.loads(out.stdout.strip().splitlines()[-1]) == expected
+E   AssertionError: assert 9999 == 50
+E    +  where 9999 = <function loads at 0x7550298c9e40>('9999')
+E    +    where <function loads at 0x7550298c9e40> = json.loads
+__________ test_override_only_applies_in_test_environment[extra1-50] ___________
+tests/test_plan_contract_r01.py:199: in test_override_only_applies_in_test_environment
+    assert json.loads(out.stdout.strip().splitlines()[-1]) == expected
+E   AssertionError: assert 9999 == 50
+E    +  where 9999 = <function loads at 0x7550298c9e40>('9999')
+E    +    where <function loads at 0x7550298c9e40> = json.loads
+__________ test_override_only_applies_in_test_environment[extra2-50] ___________
+tests/test_plan_contract_r01.py:199: in test_override_only_applies_in_test_environment
+    assert json.loads(out.stdout.strip().splitlines()[-1]) == expected
+E   AssertionError: assert 9999 == 50
+E    +  where 9999 = <function loads at 0x7550298c9e40>('9999')
+E    +    where <function loads at 0x7550298c9e40> = json.loads
+__________ test_override_only_applies_in_test_environment[extra3-50] ___________
+tests/test_plan_contract_r01.py:199: in test_override_only_applies_in_test_environment
+    assert json.loads(out.stdout.strip().splitlines()[-1]) == expected
+E   AssertionError: assert 9999 == 50
+E    +  where 9999 = <function loads at 0x7550298c9e40>('9999')
+E    +    where <function loads at 0x7550298c9e40> = json.loads
+__________ test_override_only_applies_in_test_environment[extra4-50] ___________
+tests/test_plan_contract_r01.py:199: in test_override_only_applies_in_test_environment
+    assert json.loads(out.stdout.strip().splitlines()[-1]) == expected
+E   AssertionError: assert 9999 == 50
+E    +  where 9999 = <function loads at 0x7550298c9e40>('9999')
+E    +    where <function loads at 0x7550298c9e40> = json.loads
+__________ test_override_only_applies_in_test_environment[extra5-50] ___________
+tests/test_plan_contract_r01.py:199: in test_override_only_applies_in_test_environment
+    assert json.loads(out.stdout.strip().splitlines()[-1]) == expected
+E   AssertionError: assert 9999 == 50
+E    +  where 9999 = <function loads at 0x7550298c9e40>('9999')
+E    +    where <function loads at 0x7550298c9e40> = json.loads
+_______________ test_pg_concurrent_analyses_respect_quota[None] ________________
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1967: in _exec_single_context
+    self.dialect.do_execute(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   psycopg2.errors.UniqueViolation: duplicate key value violates unique constraint "uq_usage_counters_tenant_month"
+
+The above exception was the direct cause of the following exception:
+tests/test_plan_contract_r01.py:281: in test_pg_concurrent_analyses_respect_quota
+    codes = _parallel(*[lambda c, i=i: c.get(f"{API}/cases/{i}/analysis", headers=headers).status_code for i in case_ids])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_plan_contract_r01.py:226: in _parallel
+    return list(pool.map(run, calls))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:619: in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:317: in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_plan_contract_r01.py:223: in run
+    return call(client)
+           ^^^^^^^^^^^^
+tests/test_plan_contract_r01.py:281: in <lambda>
+    codes = _parallel(*[lambda c, i=i: c.get(f"{API}/cases/{i}/analysis", headers=headers).status_code for i in case_ids])
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:473: in get
+    return super().get(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:1053: in get
+    return self.request(
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:445: in request
+    return super().request(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:914: in send
+    response = self._send_handling_auth(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:348: in handle_request
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:345: in handle_request
+    portal.call(self.app, scope, receive, send)
+<venv>/lib/python3.12/site-packages/anyio/from_thread.py:334: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+<venv>/lib/python3.12/site-packages/anyio/from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/fastapi/applications.py:1138: in __call__
+    await super().__call__(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/applications.py:107: in __call__
+    await self.middleware_stack(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:191: in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+/usr/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+<venv>/lib/python3.12/site-packages/starlette/_utils.py:87: in collapse_excgroups
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:193: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/main.py:46: in admin_audit_middleware
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:168: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:144: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:191: in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+/usr/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+<venv>/lib/python3.12/site-packages/starlette/_utils.py:87: in collapse_excgroups
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:193: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/core/middleware.py:121: in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:168: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:144: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+<venv>/lib/python3.12/site-packages/starlette/middleware/cors.py:87: in __call__
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+<venv>/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/routing.py:716: in __call__
+    await self.middleware_stack(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/routing.py:736: in app
+    await route.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/routing.py:290: in handle
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:121: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:107: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:426: in app
+    raw_response = await run_endpoint_function(
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:316: in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/concurrency.py:32: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/anyio/to_thread.py:63: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+<venv>/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2502: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:986: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/routes/cases.py:855: in analyze_case_endpoint
+    enforce_plan_limits(db, current_user["tenant_id"], PlanAction.AI_ANALYSIS_CREATE)
+app/services/plan_enforcement.py:227: in enforce_plan_limits
+    counter = _get_or_create_counter_locked(db, tenant_id, month)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/plan_enforcement.py:159: in _get_or_create_counter_locked
+    db.flush()
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4331: in flush
+    self._flush(objects)
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4466: in _flush
+    with util.safe_reraise():
+<venv>/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:224: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4427: in _flush
+    flush_context.execute()
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py:466: in execute
+    rec.execute(self)
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py:642: in execute
+    util.preloaded.orm_persistence.save_obj(
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py:93: in save_obj
+    _emit_insert_statements(
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py:1233: in _emit_insert_statements
+    result = connection.execute(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1419: in execute
+    return meth(
+<venv>/lib/python3.12/site-packages/sqlalchemy/sql/elements.py:527: in _execute_on_connection
+    return connection._execute_clauseelement(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1641: in _execute_clauseelement
+    ret = self._execute_context(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1846: in _execute_context
+    return self._exec_single_context(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1986: in _exec_single_context
+    self._handle_dbapi_exception(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:2363: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1967: in _exec_single_context
+    self.dialect.do_execute(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   sqlalchemy.exc.IntegrityError: (psycopg2.errors.UniqueViolation) duplicate key value violates unique constraint "uq_usage_counters_tenant_month"
+E
+E   [SQL: INSERT INTO usage_counters (tenant_id, month, cases_created, ai_analyses_generated) VALUES (%(tenant_id)s, %(month)s, %(cases_created)s, %(ai_analyses_generated)s) RETURNING usage_counters.id, usage_counters.created_at, usage_counters.updated_at]
+E   [parameters: {'tenant_id': 1, 'month': datetime.date(2026, 12, 21), 'cases_created': 0, 'ai_analyses_generated': 0}]
+E   (Background on this error at: https://sqlalche.me/e/20/gkpj)
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:32,518 INFO httpx request_id=- HTTP Request: GET http://testserver/api/v1/cases/3/analysis "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/cases/3/analysis "HTTP/1.1 200 OK"
+________________ test_pg_concurrent_analyses_respect_quota[19] _________________
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1967: in _exec_single_context
+    self.dialect.do_execute(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   psycopg2.errors.UniqueViolation: duplicate key value violates unique constraint "uq_usage_counters_tenant_month"
+
+The above exception was the direct cause of the following exception:
+tests/test_plan_contract_r01.py:281: in test_pg_concurrent_analyses_respect_quota
+    codes = _parallel(*[lambda c, i=i: c.get(f"{API}/cases/{i}/analysis", headers=headers).status_code for i in case_ids])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_plan_contract_r01.py:226: in _parallel
+    return list(pool.map(run, calls))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:619: in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:317: in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:449: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+/usr/lib/python3.12/concurrent/futures/thread.py:58: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_plan_contract_r01.py:223: in run
+    return call(client)
+           ^^^^^^^^^^^^
+tests/test_plan_contract_r01.py:281: in <lambda>
+    codes = _parallel(*[lambda c, i=i: c.get(f"{API}/cases/{i}/analysis", headers=headers).status_code for i in case_ids])
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:473: in get
+    return super().get(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:1053: in get
+    return self.request(
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:445: in request
+    return super().request(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:914: in send
+    response = self._send_handling_auth(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+<venv>/lib/python3.12/site-packages/httpx/_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/httpx/_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:348: in handle_request
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/testclient.py:345: in handle_request
+    portal.call(self.app, scope, receive, send)
+<venv>/lib/python3.12/site-packages/anyio/from_thread.py:334: in call
+    return cast(T_Retval, self.start_task_soon(func, *args).result())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+<venv>/lib/python3.12/site-packages/anyio/from_thread.py:259: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/fastapi/applications.py:1138: in __call__
+    await super().__call__(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/applications.py:107: in __call__
+    await self.middleware_stack(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:191: in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+/usr/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+<venv>/lib/python3.12/site-packages/starlette/_utils.py:87: in collapse_excgroups
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:193: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/main.py:46: in admin_audit_middleware
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:168: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:144: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:191: in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+/usr/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+<venv>/lib/python3.12/site-packages/starlette/_utils.py:87: in collapse_excgroups
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:193: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/core/middleware.py:121: in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:168: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+<venv>/lib/python3.12/site-packages/starlette/middleware/base.py:144: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+<venv>/lib/python3.12/site-packages/starlette/middleware/cors.py:87: in __call__
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+<venv>/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/routing.py:716: in __call__
+    await self.middleware_stack(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/routing.py:736: in app
+    await route.handle(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/routing.py:290: in handle
+    await self.app(scope, receive, send)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:121: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+<venv>/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:107: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:426: in app
+    raw_response = await run_endpoint_function(
+<venv>/lib/python3.12/site-packages/fastapi/routing.py:316: in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/starlette/concurrency.py:32: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/anyio/to_thread.py:63: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+<venv>/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2502: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+<venv>/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:986: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/routes/cases.py:855: in analyze_case_endpoint
+    enforce_plan_limits(db, current_user["tenant_id"], PlanAction.AI_ANALYSIS_CREATE)
+app/services/plan_enforcement.py:227: in enforce_plan_limits
+    counter = _get_or_create_counter_locked(db, tenant_id, month)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/services/plan_enforcement.py:159: in _get_or_create_counter_locked
+    db.flush()
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4331: in flush
+    self._flush(objects)
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4466: in _flush
+    with util.safe_reraise():
+<venv>/lib/python3.12/site-packages/sqlalchemy/util/langhelpers.py:224: in __exit__
+    raise exc_value.with_traceback(exc_tb)
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/session.py:4427: in _flush
+    flush_context.execute()
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py:466: in execute
+    rec.execute(self)
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/unitofwork.py:642: in execute
+    util.preloaded.orm_persistence.save_obj(
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py:93: in save_obj
+    _emit_insert_statements(
+<venv>/lib/python3.12/site-packages/sqlalchemy/orm/persistence.py:1233: in _emit_insert_statements
+    result = connection.execute(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1419: in execute
+    return meth(
+<venv>/lib/python3.12/site-packages/sqlalchemy/sql/elements.py:527: in _execute_on_connection
+    return connection._execute_clauseelement(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1641: in _execute_clauseelement
+    ret = self._execute_context(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1846: in _execute_context
+    return self._exec_single_context(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1986: in _exec_single_context
+    self._handle_dbapi_exception(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:2363: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1967: in _exec_single_context
+    self.dialect.do_execute(
+<venv>/lib/python3.12/site-packages/sqlalchemy/engine/default.py:952: in do_execute
+    cursor.execute(statement, parameters)
+E   sqlalchemy.exc.IntegrityError: (psycopg2.errors.UniqueViolation) duplicate key value violates unique constraint "uq_usage_counters_tenant_month"
+E
+E   [SQL: INSERT INTO usage_counters (tenant_id, month, cases_created, ai_analyses_generated) VALUES (%(tenant_id)s, %(month)s, %(cases_created)s, %(ai_analyses_generated)s) RETURNING usage_counters.id, usage_counters.created_at, usage_counters.updated_at]
+E   [parameters: {'tenant_id': 1, 'month': datetime.date(2026, 12, 21), 'cases_created': 0, 'ai_analyses_generated': 0}]
+E   (Background on this error at: https://sqlalche.me/e/20/gkpj)
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:35,234 INFO httpx request_id=- HTTP Request: GET http://testserver/api/v1/cases/1/analysis "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/cases/1/analysis "HTTP/1.1 200 OK"
+_______________ test_pg_concurrent_renewals[mark_paid-False-80] ________________
+tests/test_plan_contract_r01.py:328: in test_pg_concurrent_renewals
+    assert timedelta(days=expected_days - 1) < remaining <= timedelta(days=expected_days), remaining
+E   AssertionError: datetime.timedelta(days=49, seconds=86399, microseconds=83579)
+E   assert datetime.timedelta(days=79) < datetime.timedelta(days=49, seconds=86399, microseconds=83579)
+E    +  where datetime.timedelta(days=79) = timedelta(days=(80 - 1))
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:37,772 INFO admin_audit request_id=- admin_audit actor=None tenant_id=None method=PATCH path=/api/v1/admin/billing-requests/2/mark-paid status=200 duration_ms=853 request_id=None
+2026-12-31 01:05:37,773 INFO httpx request_id=- HTTP Request: PATCH http://testserver/api/v1/admin/billing-requests/2/mark-paid "HTTP/1.1 200 OK"
+2026-12-31 01:05:37,794 INFO admin_audit request_id=- admin_audit actor=None tenant_id=None method=PATCH path=/api/v1/admin/billing-requests/1/mark-paid status=200 duration_ms=871 request_id=None
+2026-12-31 01:05:37,796 INFO httpx request_id=- HTTP Request: PATCH http://testserver/api/v1/admin/billing-requests/1/mark-paid "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     admin_audit:main.py:73 admin_audit actor=None tenant_id=None method=PATCH path=/api/v1/admin/billing-requests/2/mark-paid status=200 duration_ms=853 request_id=None
+INFO     httpx:_client.py:1025 HTTP Request: PATCH http://testserver/api/v1/admin/billing-requests/2/mark-paid "HTTP/1.1 200 OK"
+INFO     admin_audit:main.py:73 admin_audit actor=None tenant_id=None method=PATCH path=/api/v1/admin/billing-requests/1/mark-paid status=200 duration_ms=871 request_id=None
+INFO     httpx:_client.py:1025 HTTP Request: PATCH http://testserver/api/v1/admin/billing-requests/1/mark-paid "HTTP/1.1 200 OK"
+________________ test_pg_concurrent_renewals[webhook-False-80] _________________
+tests/test_plan_contract_r01.py:328: in test_pg_concurrent_renewals
+    assert timedelta(days=expected_days - 1) < remaining <= timedelta(days=expected_days), remaining
+E   AssertionError: datetime.timedelta(days=49, seconds=86399, microseconds=108520)
+E   assert datetime.timedelta(days=79) < datetime.timedelta(days=49, seconds=86399, microseconds=108520)
+E    +  where datetime.timedelta(days=79) = timedelta(days=(80 - 1))
+----------------------------- Captured stderr call -----------------------------
+2026-12-31 01:05:38,301 INFO app.api.v1.routes.webhooks request_id=- asaas webhook received event=PAYMENT_CONFIRMED status=CONFIRMED payment_id=pay-2 external_reference=2
+2026-12-31 01:05:38,762 INFO httpx request_id=- HTTP Request: POST http://testserver/api/v1/webhooks/asaas "HTTP/1.1 200 OK"
+2026-12-31 01:05:39,148 INFO admin_audit request_id=- admin_audit actor=None tenant_id=None method=PATCH path=/api/v1/admin/billing-requests/1/mark-paid status=200 duration_ms=855 request_id=None
+2026-12-31 01:05:39,151 INFO httpx request_id=- HTTP Request: PATCH http://testserver/api/v1/admin/billing-requests/1/mark-paid "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     app.api.v1.routes.webhooks:webhooks.py:84 asaas webhook received event=PAYMENT_CONFIRMED status=CONFIRMED payment_id=pay-2 external_reference=2
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/webhooks/asaas "HTTP/1.1 200 OK"
+INFO     admin_audit:main.py:73 admin_audit actor=None tenant_id=None method=PATCH path=/api/v1/admin/billing-requests/1/mark-paid status=200 duration_ms=855 request_id=None
+INFO     httpx:_client.py:1025 HTTP Request: PATCH http://testserver/api/v1/admin/billing-requests/1/mark-paid "HTTP/1.1 200 OK"
+=========================== short test summary info ============================
+FAILED tests/test_plan_contract_r01.py::test_no_valid_subscription_is_fail_closed[missing]
+FAILED tests/test_plan_contract_r01.py::test_no_valid_subscription_is_fail_closed[trial_without_expiry]
+FAILED tests/test_plan_contract_r01.py::test_admin_cannot_register_trial_without_expiry
+FAILED tests/test_plan_contract_r01.py::test_checkout_refused_to_non_admin[advogado]
+FAILED tests/test_plan_contract_r01.py::test_checkout_refused_to_non_admin[estagiario]
+FAILED tests/test_plan_contract_r01.py::test_checkout_refused_to_non_admin[leitura]
+FAILED tests/test_plan_contract_r01.py::test_calendar_month_usage_carries_into_current_cycle_once
+FAILED tests/test_plan_contract_r01.py::test_changing_expiry_by_admin_does_not_reset_usage
+FAILED tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra0-50]
+FAILED tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra1-50]
+FAILED tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra2-50]
+FAILED tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra3-50]
+FAILED tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra4-50]
+FAILED tests/test_plan_contract_r01.py::test_override_only_applies_in_test_environment[extra5-50]
+FAILED tests/test_plan_contract_r01.py::test_pg_concurrent_analyses_respect_quota[None]
+FAILED tests/test_plan_contract_r01.py::test_pg_concurrent_analyses_respect_quota[19]
+FAILED tests/test_plan_contract_r01.py::test_pg_concurrent_renewals[mark_paid-False-80]
+FAILED tests/test_plan_contract_r01.py::test_pg_concurrent_renewals[webhook-False-80]
+======================== 18 failed, 7 passed in 21.50s =========================

@@ -1,5 +1,9 @@
 # One-Pager Comercial — IA Trabalhista Robusta
 
+> **Planos (PROD-004, 2026-12-30):** Basic, Pro e Office, conforme
+> `docs/TABELA_COMERCIAL_INICIAL.md`. "Piloto Controlado" é condição
+> promocional (preço e duração a definir), não um plano.
+
 ## IA Trabalhista Robusta
 Plataforma SaaS jurídica focada em **operação trabalhista**, criada para ajudar advogados e escritórios a organizar casos, acelerar a análise inicial e gerar artefatos executivos com mais consistência, produtividade e clareza operacional.
 
@@ -66,7 +70,6 @@ A entrada recomendada hoje é:
 ---
 
 ## Planos iniciais
-- **Piloto Controlado**
 - **Basic**
 - **Pro**
 - **Office**

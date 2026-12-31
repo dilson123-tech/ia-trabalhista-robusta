@@ -9,7 +9,7 @@ import { DashboardTopPanel } from './components/DashboardTopPanel'
 import { LoginPanel } from './components/LoginPanel'
 import { CaseFocusPanel } from './components/CaseFocusPanel'
 import { CaseOperationalAssistantPanel } from './components/CaseOperationalAssistantPanel'
-import { getPlanLabel as getCatalogPlanLabel, getPlanPricing, getPlanStatusLabel as getCatalogPlanStatusLabel, listPlanPricing } from './config/pricing'
+import { getPlanLabel as getCatalogPlanLabel, getPlanPricing, getPlanStatusLabel as getCatalogPlanStatusLabel, listPlanPricing, formatPlanPrice, formatPlanLimits } from './config/pricing'
 
 const AUTH_TOKEN_STORAGE_KEY = 'ia_trabalhista_auth_token'
 
@@ -161,13 +161,12 @@ function App() {
   }
 
   async function handlePlanAction(planType: string, planLabel: string) {
-    if (planType === usagePlanType) {
-      setPlanActionNotice(`Você já está no plano ${planLabel}.`)
-      return
-    }
-
     try {
-      setPlanActionNotice(`Criando checkout para o plano ${planLabel}...`)
+      setPlanActionNotice(
+        planType === usagePlanType
+          ? `Criando checkout de renovação do plano ${planLabel}...`
+          : `Criando checkout para o plano ${planLabel}...`,
+      )
       const checkout = await createPlanChangeCheckout(token, planType)
 
       const checkoutUrl = checkout.checkout.checkout_url ?? ''
@@ -178,7 +177,12 @@ function App() {
         setPlanActionNotice(`Checkout criado para o plano ${planLabel}, mas o link não foi retornado.`)
       }
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Erro ao iniciar mudança de plano.'
+      const message =
+        err instanceof ApiError && err.status === 403
+          ? 'Somente o administrador do escritório pode contratar, alterar ou renovar o plano.'
+          : err instanceof ApiError
+            ? err.message
+            : 'Erro ao iniciar pagamento do plano.'
       setPlanActionNotice(message)
     }
   }
@@ -1973,12 +1977,22 @@ function App() {
                           letterSpacing: '-0.02em',
                         }}
                       >
-                        {currentPlanPricing?.formattedMonthlyPrice ?? 'Preço sob consulta'}
+                        {formatPlanPrice(usageSummary?.catalog, usagePlanType)}
                       </p>
 
                       <p style={{ margin: 0, color: 'var(--muted-text)', lineHeight: 1.5 }}>
                         {currentPlanPricing?.description ?? 'Plano carregado conforme capacidade operacional do tenant.'}
                       </p>
+
+                      <p style={{ margin: '12px 0 0', color: 'var(--muted-text)', lineHeight: 1.45, fontSize: '0.93rem' }}>
+                        {formatPlanLimits(usageSummary?.catalog, usagePlanType)}
+                      </p>
+
+                      {['expired', 'canceled', 'missing'].includes(usagePlanStatus) && (
+                        <p role="alert" style={{ margin: '12px 0 0', fontWeight: 700 }}>
+                          Novas operações estão bloqueadas. Consulta e exportação continuam disponíveis; renove o plano para voltar a operar.
+                        </p>
+                      )}
 
                       <p style={{ margin: '12px 0 0', color: 'var(--muted-text)', lineHeight: 1.45, fontSize: '0.93rem' }}>
                         {currentPlanPricing?.onboardingNote ?? 'Condição comercial sujeita à proposta e maturidade operacional.'}
@@ -1999,7 +2013,7 @@ function App() {
                           cursor: 'pointer',
                         }}
                       >
-                        Plano atual em uso
+                        Renovar plano atual
                       </button>
                     </article>
 
@@ -2246,7 +2260,7 @@ function App() {
                               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'flex-start' }}>
                                 <div>
                                   <p className="insight-kicker">{plan.label}</p>
-                                  <h4 style={{ margin: '6px 0 4px', fontSize: '1rem' }}>{plan.formattedMonthlyPrice}</h4>
+                                  <h4 style={{ margin: '6px 0 4px', fontSize: '1rem' }}>{formatPlanPrice(usageSummary?.catalog, plan.type)}</h4>
                                 </div>
                                 <span
                                   style={{
@@ -2273,6 +2287,10 @@ function App() {
 
                               <p style={{ margin: '12px 0 0', color: 'var(--muted-text)', lineHeight: 1.45, fontSize: '0.92rem' }}>
                                 {plan.recommendedFor}
+                              </p>
+
+                              <p style={{ margin: '12px 0 0', color: 'var(--muted-text)', lineHeight: 1.45, fontSize: '0.92rem' }}>
+                                {formatPlanLimits(usageSummary?.catalog, plan.type)}
                               </p>
 
                               <button

@@ -7,6 +7,7 @@ from app.models.usage_counter import UsageCounter
 from app.models.user import User
 from app.core.security import pwd_context
 from app.core.plans import PlanType, limits_for
+from app.services.plan_enforcement import current_cycle_start
 
 
 def test_admin_tenant_usage_full_requires_admin_key(client, monkeypatch):
@@ -59,7 +60,7 @@ def test_admin_tenant_usage_full_returns_consolidated_view(client, db_session, m
         ]
     )
 
-    month = date.today().replace(day=1)
+    month = current_cycle_start(db_session, tenant.id)
     counter = UsageCounter(
         tenant_id=tenant.id,
         month=month,
@@ -97,14 +98,14 @@ def test_admin_tenant_usage_full_returns_consolidated_view(client, db_session, m
     assert data["usage_summary"]["remaining"]["cases"] == expected_limits.cases_per_month - 7
 
 
-def test_admin_tenant_usage_full_uses_basic_limits_for_expired_subscription(client, db_session, monkeypatch):
+def test_admin_tenant_usage_full_reports_contracted_plan_for_expired_subscription(client, db_session, monkeypatch):
     monkeypatch.setenv("ADMIN_API_KEY", "test-admin-key")
 
     tenant = Tenant(name="Tenant Expired Pro", plan="free")
     db_session.add(tenant)
     db_session.commit()
 
-    expected_limits = limits_for(PlanType.basic)
+    expected_limits = limits_for(PlanType.pro)
     legacy_case_limit = expected_limits.cases_per_month + 1
 
     sub = Subscription(
@@ -127,7 +128,8 @@ def test_admin_tenant_usage_full_uses_basic_limits_for_expired_subscription(clie
     data = r.json()
     assert data["subscription"]["plan_type"] == "pro"
     assert data["subscription"]["case_limit"] == legacy_case_limit
-    assert data["usage_summary"]["plan"]["type"] == "basic"
+    assert data["usage_summary"]["plan"]["type"] == "pro"
+    assert data["usage_summary"]["plan"]["status"] == "expired"
     assert data["usage_summary"]["limits"]["cases_per_month"] == expected_limits.cases_per_month
     assert data["usage_summary"]["limits"]["ai_analyses_per_month"] == expected_limits.ai_analyses_per_month
 

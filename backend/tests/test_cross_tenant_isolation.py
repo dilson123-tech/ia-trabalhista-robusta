@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 from app.models.subscription import Subscription
 from app.models.tenant import Tenant
@@ -40,7 +40,7 @@ def create_subscription(db, tenant_id):
         status="active",
         case_limit=10,
         active=True,
-        expires_at=datetime.now(timezone.utc),
+        expires_at=datetime.now(timezone.utc) + timedelta(days=30),
     )
     db.add(sub)
 

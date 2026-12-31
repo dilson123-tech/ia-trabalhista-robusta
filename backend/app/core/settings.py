@@ -32,17 +32,21 @@ class Settings(BaseSettings):
     ADMIN_DATABASE_URL: str | None = None
     CASE_ATTACHMENT_STORAGE_DIR: str = str(ROOT_DIR / "backend" / "storage" / "case_attachments")
 
-    PLAN_BASIC_ACTIVE_CASES_LIMIT: int = Field(50, validation_alias=AliasChoices("PLAN_BASIC_ACTIVE_CASES_LIMIT", "PLAN_BASIC_CASES_PER_MONTH"))
-    PLAN_BASIC_CASE_RECORDS_LIMIT: int = 200
-    PLAN_BASIC_AI_ANALYSES_PER_MONTH: int = 20
+    # Limites comerciais vivem em app/core/plans.py. Estes campos só valem com
+    # PLAN_LIMITS_TEST_OVERRIDE=true e APP_ENV=test, fora da Railway.
+    PLAN_LIMITS_TEST_OVERRIDE: bool = False
 
-    PLAN_PRO_ACTIVE_CASES_LIMIT: int = Field(200, validation_alias=AliasChoices("PLAN_PRO_ACTIVE_CASES_LIMIT", "PLAN_PRO_CASES_PER_MONTH"))
-    PLAN_PRO_CASE_RECORDS_LIMIT: int = 1000
-    PLAN_PRO_AI_ANALYSES_PER_MONTH: int = 100
+    PLAN_BASIC_ACTIVE_CASES_LIMIT: int | None = Field(None, validation_alias=AliasChoices("PLAN_BASIC_ACTIVE_CASES_LIMIT", "PLAN_BASIC_CASES_PER_MONTH"))
+    PLAN_BASIC_CASE_RECORDS_LIMIT: int | None = None
+    PLAN_BASIC_AI_ANALYSES_PER_MONTH: int | None = None
 
-    PLAN_OFFICE_ACTIVE_CASES_LIMIT: int = Field(1000, validation_alias=AliasChoices("PLAN_OFFICE_ACTIVE_CASES_LIMIT", "PLAN_OFFICE_CASES_PER_MONTH"))
-    PLAN_OFFICE_CASE_RECORDS_LIMIT: int = 10000
-    PLAN_OFFICE_AI_ANALYSES_PER_MONTH: int = 500
+    PLAN_PRO_ACTIVE_CASES_LIMIT: int | None = Field(None, validation_alias=AliasChoices("PLAN_PRO_ACTIVE_CASES_LIMIT", "PLAN_PRO_CASES_PER_MONTH"))
+    PLAN_PRO_CASE_RECORDS_LIMIT: int | None = None
+    PLAN_PRO_AI_ANALYSES_PER_MONTH: int | None = None
+
+    PLAN_OFFICE_ACTIVE_CASES_LIMIT: int | None = Field(None, validation_alias=AliasChoices("PLAN_OFFICE_ACTIVE_CASES_LIMIT", "PLAN_OFFICE_CASES_PER_MONTH"))
+    PLAN_OFFICE_CASE_RECORDS_LIMIT: int | None = None
+    PLAN_OFFICE_AI_ANALYSES_PER_MONTH: int | None = None
 
     LLM_PROVIDER: str = "openai"
     LLM_API_KEY: str = ""

@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.core.security import require_auth
-from app.db.session import get_db
+from app.core.security import require_role
+from app.db.session import get_admin_db, get_db
 from app.api.v1.routes.admin import (
     BillingRequestCreateIn,
     BillingRequestCheckoutIn,
@@ -25,8 +25,9 @@ class PlanChangeIn(BaseModel):
 @router.post("/plan-change")
 def create_plan_change_checkout(
     payload: PlanChangeIn,
-    claims=Depends(require_auth),
+    claims=Depends(require_role("admin")),
     db: Session = Depends(get_db),
+    admin_db: Session = Depends(get_admin_db),
 ):
     tenant_id = claims["tenant_id"]
 
@@ -34,14 +35,13 @@ def create_plan_change_checkout(
     current_plan_type = getattr(eff.plan_type, "value", str(eff.plan_type))
     requested_plan_type = payload.requested_plan_type
 
+    # Mesmo plano = renovação (inclusive após vencimento ou ao sair do trial).
     if requested_plan_type == current_plan_type:
-        raise HTTPException(status_code=422, detail="Você já está neste plano.")
-
-    billing_reason = (
-        "plan_upgrade"
-        if PLAN_ORDER.get(requested_plan_type, 0) > PLAN_ORDER.get(current_plan_type, 0)
-        else "plan_downgrade"
-    )
+        billing_reason = "plan_renewal"
+    elif PLAN_ORDER.get(requested_plan_type, 0) > PLAN_ORDER.get(current_plan_type, 0):
+        billing_reason = "plan_upgrade"
+    else:
+        billing_reason = "plan_downgrade"
 
     created = admin_create_billing_request(
         tenant_id=tenant_id,
@@ -63,6 +63,7 @@ def create_plan_change_checkout(
             payment_provider="asaas",
         ),
         db=db,
+        admin_db=admin_db,
     )
 
     return checkout

@@ -7,14 +7,10 @@ historico. Referencia oficial: `ROADMAP.md`, Secao O (`PROD-001`, `PROD-002`).
 
 ### Proxima tarefa operacional
 
-**Tarefa 1.3 — Cotas e limites dos planos (`ARCH-002`)**, Bloco 01. Orcamento:
-2,25 h (Claude 1 h; Codex 0,5 h; integracao 0,25 h; DICO 0,5 h). Depende da
-1.2, concluida. Nao iniciada; exige autorizacao para execucao.
-
-- `limits_for(plan_type)` e a fonte oficial dos limites (`ARCH-002`).
-- Ha divergencia entre `COMMERCIAL_PLANS_MVP` e `TABELA_COMERCIAL_INICIAL`.
-- Baixa quando houver uma unica tabela vigente, com revisao sem bloqueio,
-  aceite de DICO e integracao a `main`.
+**Tarefa 1.3 — Cotas e limites dos planos (`ARCH-002`)**: implementada conforme
+`PROD-004`, em PR sem merge. Pendente: revisao independente do Codex, aceite e
+autorizacao de DICO para merge e baixa (B01-T03, 2,25 h). Nao iniciar outra
+tarefa sem autorizacao.
 
 ### Saldo
 

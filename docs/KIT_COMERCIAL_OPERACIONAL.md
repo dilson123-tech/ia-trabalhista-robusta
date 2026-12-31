@@ -1,5 +1,9 @@
 # Kit Comercial Operacional — IA Trabalhista Robusta
 
+> **Planos (PROD-004, 2026-12-30):** Basic, Pro e Office, conforme
+> `docs/TABELA_COMERCIAL_INICIAL.md`. "Piloto Controlado" é condição
+> promocional (preço e duração a definir), não um plano.
+
 ## Objetivo
 Este documento consolida o material operacional mínimo para entrada comercial controlada do **IA Trabalhista Robusta**, transformando a base técnica e comercial já documentada em rotina prática de venda, onboarding e operação inicial.
 
@@ -76,7 +80,6 @@ Não prometer:
 
 ## Planos oficiais desta fase
 Planos oficiais vigentes:
-- **Piloto Controlado**
 - **Basic**
 - **Pro**
 - **Office**

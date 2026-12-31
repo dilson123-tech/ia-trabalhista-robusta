@@ -14,11 +14,13 @@ Esta tabela resume os planos do MVP em linguagem comercial.
 
 ## Estrutura dos planos
 
-| Plano | Casos ativos | Acervo total | Análises de IA / mês | Perfil de uso |
-|---|---:|---:|---:|---|
-| Basic | 50 | 200 | 20 | operação inicial, piloto controlado, escritório enxuto |
-| Pro | 200 | 1000 | 100 | escritório em crescimento, operação recorrente, carteira mais robusta |
-| Office | 1000 | 10000 | 500 | operação intensiva, equipe maior, carteira ampla e necessidade de escala |
+| Plano | Mensalidade | Usuários | Casos ativos | Acervo total | Análises de IA / ciclo | Perfil de uso |
+|---|---:|---:|---:|---:|---:|---|
+| Basic | R$ 247 | 2 | 50 | 200 | 20 | operação inicial, escritório enxuto |
+| Pro | R$ 497 | 5 | 200 | 1000 | 100 | escritório em crescimento, operação recorrente |
+| Office | R$ 1.097 | 10 | 1000 | 10000 | 500 | operação intensiva, equipe maior |
+
+Piloto é condição promocional, não um plano.
 
 ---
 
@@ -31,20 +33,20 @@ Casos ativos pressionam a operação do dia a dia e representam o primeiro gatil
 Casos arquivados continuam contando no acervo. Eles aliviam a operação ativa, mas preservam histórico e continuam ocupando capacidade armazenada.
 
 ### Análises de IA
-Cada plano possui teto mensal de análises de IA, respeitando a capacidade operacional contratada.
+Cada plano possui teto de análises de IA por ciclo da assinatura, respeitando a capacidade operacional contratada.
 
 ---
 
 ## Regras comerciais objetivas
 
 ### Trial
-Na ausência de subscription válida, o tenant opera em **basic/trial**.
+7 dias, com os limites do Basic.
 
 ### Upgrade
 O upgrade amplia a capacidade de operação e de acervo **sem apagar histórico**.
 
-### Cancelamento
-Em caso de cancelamento, a operação comercial deve considerar o tenant em regime efetivo de **basic**, até regularização.
+### Vencimento e cancelamento
+Novas operações são bloqueadas; consulta e exportação continuam disponíveis.
 
 ### Ao atingir limite
 - limite de ativos: arquivar caso ou subir de plano
@@ -67,9 +69,8 @@ Para operações maiores, escritórios com mais volume ou estruturas que precisa
 ---
 
 ## Regra de honestidade comercial
-Esta tabela descreve a estrutura comercial real já refletida no MVP.
-Ela **não fixa preço público final**.
-A precificação pode ser definida por proposta comercial, piloto assistido, contrato mensal ou negociação corporativa, sem quebrar a estrutura operacional aqui descrita.
+Os preços e limites desta tabela são os aprovados em `PROD-004` e aplicados pelo
+sistema. Não há cobrança recorrente automática nesta versão.
 
 ---
 
